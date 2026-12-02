@@ -1,0 +1,90 @@
+PII DETECTION REPORT
+Source: customers_raw.csv
+Records: 220
+Line numbers refer to lines in the CSV file (header = line 1).
+
+1. PII INVENTORY
+================
+column          category                      risk    reason
+customer_id     Internal identifier           Low     Meaningless alone, but links a person's records across systems
+first_name      Direct identifier             Medium  Identifies a person, especially together with last_name
+last_name       Direct identifier             Medium  Identifies a person, especially together with first_name
+email           Direct identifier / contact   High    Unique to one person; enables phishing and account takeover
+phone           Direct identifier / contact   High    Enables smishing, SIM-swap and social engineering
+date_of_birth   Quasi-identifier              High    Used as a security answer; permanent and cannot be changed
+address         Quasi-identifier / contact    High    Physical location; with name and DOB enables identity theft
+income          Sensitive financial           High    Financial status; sensitive once linked to a named person
+account_status  Business attribute            Low     Reveals account standing only when linked to a person
+created_date    Business attribute            Low     Reveals customer tenure only when linked to a person
+
+2. REGEX DETECTION
+==================
+column            emails found  phones found
+first_name                   0             0
+last_name                    0             0
+email                      213             0
+phone                        0           213
+address                      0             0
+account_status               0             0
+
+Email column: 216 values present, 213 matched, 3 not matched:
+    line 150: 'missing.domain@'
+    line 156: '@nodomain.com'
+    line 210: 'not-an-email'
+
+Phone column: 216 values present, 213 matched.
+Matched by the loose pattern but not a real phone: 1
+    line 216: '000-000-0000000'
+
+3. EXPOSURE PER COLUMN
+======================
+column            records       %
+first_name            216   98.2%
+last_name             220  100.0%
+email                 216   98.2%
+phone                 216   98.2%
+date_of_birth         220  100.0%
+address               215   97.7%
+
+PII fields populated per record (out of 6):
+  6 fields: 203 records
+  5 fields: 17 records
+
+4. RE-IDENTIFICATION RISK
+=========================
+Records with both date_of_birth and ZIP code: 212
+Distinct (date_of_birth, ZIP) combinations: 212
+Combinations belonging to exactly one record: 212 (100.0%)
+A combination shared by only one record singles that person out even with names removed.
+
+Full names shared by more than one record: 17
+  John Anderson: 3 records
+  Andrew Martin: 2 records
+  Sarah Jones: 2 records
+  Susan Taylor: 2 records
+  Paul Moore: 2 records
+  Robert Davis: 2 records
+  Mary Williams: 2 records
+  Barbara Thomas: 2 records
+  Mark Thompson: 2 records
+  Elizabeth Anderson: 2 records
+  William Lee: 2 records
+  Linda Anderson: 2 records
+  Lisa Moore: 2 records
+  Nancy Sanchez: 2 records
+  Elizabeth Moore: 2 records
+  Anthony Hernandez: 2 records
+  Maximilianusmaximilianusmaximilianusmaximilianusmaximilianus Clark: 2 records
+
+5. BREACH IMPACT
+================
+Records in file: 220
+Name + date of birth + address (identity-theft kit): 211 (95.9%)
+Email + phone (phishing / social engineering): 212 (96.4%)
+Income linked to a named person: 212 (96.4%)
+All 6 PII fields present: 203 (92.3%)
+
+Overall breach risk if this file leaked unmasked: HIGH
+Reason: most records carry enough combined fields to impersonate the person,
+and the data is financial-customer data, so impact includes fraud, regulatory
+exposure under personal data protection laws, and loss of customer trust.
