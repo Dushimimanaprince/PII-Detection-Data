@@ -1,0 +1,168 @@
+VALIDATION RESULTS
+Source: customers_raw.csv
+Line numbers refer to lines in the CSV file (header = line 1).
+A row can fail several rules; each failure is listed separately.
+
+1. SUMMARY
+==========
+Rows validated: 220
+Rows passing every rule: 128
+Rows with at least one failure: 92
+Total rule failures: 100
+
+column           failures
+customer_id             8
+first_name             12
+last_name               8
+email                   8
+phone                  12
+date_of_birth          16
+address                 8
+income                 12
+account_status         12
+created_date            4
+
+2. FAILURES BY COLUMN AND RULE
+==============================
+customer_id: 8 failures
+  duplicate customer_id (8)
+    line 32 (customer_id 31): '31'
+    line 58 (customer_id 57): '57'
+    line 62 (customer_id 61): '61'
+    line 65 (customer_id 64): '64'
+    line 166 (customer_id 61): '61'
+    line 170 (customer_id 57): '57'
+    line 202 (customer_id 31): '31'
+    line 203 (customer_id 64): '64'
+
+first_name: 12 failures
+  length outside 2-50 (4)
+    line 148 (customer_id 147): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 161 (customer_id 160): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 163 (customer_id 162): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 165 (customer_id 164): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+  missing value (4)
+    line 157 (customer_id 156): ''
+    line 174 (customer_id 173): ''
+    line 186 (customer_id 185): ''
+    line 212 (customer_id 211): ''
+  leading/trailing whitespace (4)
+    line 159 (customer_id 158): '  Mark  '
+    line 187 (customer_id 186): '  Barbara  '
+    line 194 (customer_id 193): '  Betty  '
+    line 218 (customer_id 217): '  Kevin  '
+
+last_name: 8 failures
+  not alphabetic (4)
+    line 134 (customer_id 133): "O'Br13n"
+    line 179 (customer_id 178): 'Smith$'
+    line 197 (customer_id 196): '123456'
+    line 220 (customer_id 219): "O'Br13n"
+  leading/trailing whitespace (4)
+    line 159 (customer_id 158): ' Garcia'
+    line 187 (customer_id 186): ' Perez'
+    line 194 (customer_id 193): ' Smith'
+    line 218 (customer_id 217): ' Johnson'
+
+email: 8 failures
+  invalid email format (4)
+    line 150 (customer_id 149): 'missing.domain@'
+    line 156 (customer_id 155): '@nodomain.com'
+    line 209 (customer_id 208): 'spaced name@example.com'
+    line 210 (customer_id 209): 'not-an-email'
+  missing value (4)
+    line 182 (customer_id 181): ''
+    line 193 (customer_id 192): ''
+    line 204 (customer_id 203): ''
+    line 214 (customer_id 213): ''
+
+phone: 12 failures
+  missing value (4)
+    line 138 (customer_id 137): ''
+    line 142 (customer_id 141): ''
+    line 180 (customer_id 179): ''
+    line 192 (customer_id 191): ''
+  not in XXX-XXX-XXXX format (8)
+    line 140 (customer_id 139): '12345'
+    line 164 (customer_id 163): '555-CALL-NOW'
+    line 196 (customer_id 195): '525.663.5455'
+    line 198 (customer_id 197): '(796) 800-5240'
+    line 199 (customer_id 198): '555-CALL-NOW'
+    line 208 (customer_id 207): '(515) 674-5341'
+    line 211 (customer_id 210): '+1-466-378-1509'
+    line 216 (customer_id 215): '000-000-0000000'
+
+date_of_birth: 16 failures
+  age over 150 (4)
+    line 143 (customer_id 142): '1838-02-28'
+    line 152 (customer_id 151): '1859-02-26'
+    line 154 (customer_id 153): '1839-02-06'
+    line 155 (customer_id 154): '1868-01-07'
+  not a real calendar date (4)
+    line 149 (customer_id 148): '2024-02-30'
+    line 153 (customer_id 152): '1990-13-05'
+    line 183 (customer_id 182): '2024-02-30'
+    line 188 (customer_id 187): '2024-02-30'
+  not in YYYY-MM-DD format (4)
+    line 151 (customer_id 150): 'March 25, 1972'
+    line 158 (customer_id 157): 'November 10, 1970'
+    line 181 (customer_id 180): '21-04-1964'
+    line 184 (customer_id 183): '12/18/1995'
+  date of birth in the future (4)
+    line 177 (customer_id 176): '2027-12-21'
+    line 190 (customer_id 189): '2034-07-25'
+    line 205 (customer_id 204): '2027-10-23'
+    line 207 (customer_id 206): '2035-10-28'
+
+address: 8 failures
+  length outside 10-200 (3)
+    line 135 (customer_id 134): '1 A St'
+    line 169 (customer_id 168): '1 A St'
+    line 175 (customer_id 174): '1 A St'
+  missing value (5)
+    line 139 (customer_id 138): ''
+    line 171 (customer_id 170): ''
+    line 172 (customer_id 171): ''
+    line 178 (customer_id 177): ''
+    line 189 (customer_id 188): 'N/A'
+
+income: 12 failures
+  missing value (4)
+    line 137 (customer_id 136): ''
+    line 185 (customer_id 184): ''
+    line 215 (customer_id 214): ''
+    line 221 (customer_id 220): ''
+  income above 10,000,000 (4)
+    line 141 (customer_id 140): '48585388.93'
+    line 167 (customer_id 166): '44036548.38'
+    line 195 (customer_id 194): '25849779.11'
+    line 219 (customer_id 218): '42946936.78'
+  negative income (4)
+    line 144 (customer_id 143): '-15292.13'
+    line 147 (customer_id 146): '-27260.3'
+    line 200 (customer_id 199): '-7405.05'
+    line 201 (customer_id 200): '-48451.6'
+
+account_status: 12 failures
+  not one of active / inactive / suspended (8)
+    line 145 (customer_id 144): 'SUSPENDED'
+    line 146 (customer_id 145): 'closed'
+    line 160 (customer_id 159): 'SUSPENDED'
+    line 162 (customer_id 161): 'ACTIVE'
+    line 168 (customer_id 167): 'unknown'
+    line 176 (customer_id 175): 'unknown'
+    line 191 (customer_id 190): 'ACTIVE-ish'
+    line 206 (customer_id 205): 'SUSPENDED'
+  leading/trailing whitespace (4)
+    line 159 (customer_id 158): ' suspended '
+    line 187 (customer_id 186): ' inactive '
+    line 194 (customer_id 193): ' active '
+    line 218 (customer_id 217): ' inactive '
+
+created_date: 4 failures
+  not in YYYY-MM-DD format (3)
+    line 136 (customer_id 135): '13/40/2026'
+    line 213 (customer_id 212): 'not-a-date'
+    line 217 (customer_id 216): '13/40/2026'
+  not a real calendar date (1)
+    line 173 (customer_id 172): '2026-02-30'
