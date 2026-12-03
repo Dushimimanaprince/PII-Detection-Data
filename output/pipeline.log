@@ -1,0 +1,14 @@
+2026-12-03 10:29:25,256 INFO    Pipeline started, input: /home/claude/pii-governance-pipeline/data/customers_raw.csv
+2026-12-03 10:29:25,256 INFO    START load
+2026-12-03 10:29:25,258 INFO    DONE  load (0.00s) 220 rows, 10 columns
+2026-12-03 10:29:25,258 INFO    START clean
+2026-12-03 10:29:25,289 INFO    DONE  clean (0.03s) normalized 32, blanked 51, missing 21
+2026-12-03 10:29:25,289 INFO    START validate
+2026-12-03 10:29:25,311 INFO    DONE  validate (0.02s) failures 100 -> 72
+2026-12-03 10:29:25,311 INFO    START detect_pii
+2026-12-03 10:29:25,316 INFO    DONE  detect_pii (0.00s) exposure assessed on cleaned data
+2026-12-03 10:29:25,316 INFO    START mask
+2026-12-03 10:29:25,318 INFO    DONE  mask (0.00s) leak check passed (0 emails, 0 phones visible)
+2026-12-03 10:29:25,318 INFO    START save
+2026-12-03 10:29:25,322 INFO    DONE  save (0.00s) wrote customers_cleaned.csv and customers_masked.csv
+2026-12-03 10:29:25,324 INFO    Pipeline finished: SUCCESS. Report written to pipeline_execution_report.txt

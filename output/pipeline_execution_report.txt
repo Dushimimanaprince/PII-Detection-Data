@@ -1,0 +1,60 @@
+PIPELINE EXECUTION REPORT
+Started:  2026-12-03 10:29:25
+Finished: 2026-12-03 10:29:25 (0.07s)
+Input:    /home/claude/pii-governance-pipeline/data/customers_raw.csv
+Outcome:  SUCCESS
+
+1. STEPS
+========
+step        status    seconds  detail
+load        SUCCESS      0.00  220 rows, 10 columns
+clean       SUCCESS      0.03  normalized 32, blanked 51, missing 21
+validate    SUCCESS      0.02  failures 100 -> 72
+detect_pii  SUCCESS      0.00  exposure assessed on cleaned data
+mask        SUCCESS      0.00  leak check passed (0 emails, 0 phones visible)
+save        SUCCESS      0.00  wrote customers_cleaned.csv and customers_masked.csv
+
+2. DATA QUALITY
+===============
+Rows loaded: 220
+Rows after cleaning: 220
+Cells normalized: 32
+Cells blanked (unfixable): 51
+Cells missing (flagged): 21
+Rows carrying a dq_flags entry: 72
+
+Validation before cleaning: 92 rows failing, 100 failures
+Validation after cleaning:  72 rows failing, 72 failures
+Remaining failures by rule:
+  missing value: 72
+
+3. PII EXPOSURE (cleaned data, before masking)
+==============================================
+Records in file: 220
+Name + date of birth + address (identity-theft kit): 188 (85.5%)
+Email + phone (phishing / social engineering): 204 (92.7%)
+Income linked to a named person: 196 (89.1%)
+All 6 PII fields present: 172 (78.2%)
+
+Overall breach risk if this file leaked unmasked: HIGH
+Reason: most records carry enough combined fields to impersonate the person,
+and the data is financial-customer data, so impact includes fraud, regulatory
+exposure under personal data protection laws, and loss of customer trust.
+
+4. MASKING
+==========
+column           masked cells  empty (left empty)
+first_name                212                   8
+last_name                 216                   4
+email                     212                   8
+phone                     212                   8
+date_of_birth             208                  12
+address                   212                   8
+
+Leak check: 0 full emails, 0 full phones visible in masked data
+
+5. OUTPUT FILES
+===============
+customers_cleaned.csv: 220 rows (contains PII: internal use only)
+customers_masked.csv: 220 rows (masked: safe to share)
+pipeline.log: full run log
