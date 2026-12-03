@@ -6,11 +6,11 @@
 |---|-------|----------------------------------|-----|------------------------|
 | 1 | Missing values | 21 empty cells (names, emails, phones, addresses, incomes) | Kept empty and flagged in `dq_flags` | Customers cannot be contacted or segmented; missing income skews any financial analysis |
 | 2 | Invalid dates | 12 bad birth dates (4 impossible like `2024-02-30`, 4 ages over 150, 4 in the future) and 4 unreadable `created_date` values | 4 mixed-format dates converted to `YYYY-MM-DD`; the rest blanked, never guessed | Wrong ages break eligibility and risk checks |
-| 3 | Out-of-range income | 4 negative and 4 above $10M (up to 48.5M) | Blanked and flagged | A few extreme values distort averages and any credit decision built on them |
+| 3 | Out-of-range income | 4 negative and 4 above $10M (up to 48.6M) | Blanked and flagged | A few extreme values distort averages and any credit decision built on them |
 | 4 | Duplicate `customer_id` | 4 IDs used twice (8 rows), each time by two different people | First kept, later ones blanked and flagged | Joins attach one person's data to another, which is also a privacy problem |
 | 5 | Inconsistent formats | 4 phone styles, mixed-case and padded names and statuses | Normalized to `XXX-XXX-XXXX`, Title Case, lowercase | `active`, `ACTIVE` and ` active ` count as three groups in any report |
 
-The pipeline raised the share of rows that pass every rule from 128 of 220 to 148 of 220. All 72 remaining failures are blanked or missing cells, each recorded in `dq_flags`.
+The pipeline raised the share of rows that pass every rule from 128 of 220 to 148 of 220. All 72 remaining failures are "missing value" failures: 51 are cells we blanked because they could not be fixed, and 21 were already empty. So the improvement means "no invalid values left", not "the data was repaired". Each gap is recorded in `dq_flags`.
 
 ## 2. Risk assessment
 
