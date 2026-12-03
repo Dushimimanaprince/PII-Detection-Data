@@ -11,7 +11,10 @@ ACTIONS = [
     ("blanked", "BLANKED (could not be fixed: value removed and flagged)"),
     ("missing", "MISSING (already empty: flagged)"),
     ("flagged", "FLAGGED (kept as is: two fields contradict each other, so we cannot tell which is wrong)"),
+    ("quarantined", "QUARANTINED (duplicate customer_id: row moved out of the cleaned file)"),
 ]
+QUARANTINE_REASON = "duplicate customer_id (first occurrence kept)"
+QUARANTINE_FILE = config.OUTPUT_DIR / "customers_quarantine.csv"
 
 
 def squash(v):
@@ -94,15 +97,21 @@ def clean(df):
 
     ids = cleaned["customer_id"]
     duplicate = (ids != "") & ids.duplicated(keep="first")
-    for idx in df.index[duplicate]:
-        record(idx, "customer_id", ids[idx], "", "blanked", "duplicate customer_id")
-        cleaned.at[idx, "customer_id"] = ""
+    moved = set(df.index[duplicate])
+    changes = [c for c in changes if c["line"] - 2 not in moved]
+    for idx in sorted(moved):
+        record(idx, "customer_id", ids[idx], "", "quarantined", QUARANTINE_REASON)
 
-    cleaned["dq_flags"] = pd.Series({idx: "; ".join(f) for idx, f in flags.items()})
+    quarantine = df.loc[sorted(moved)].copy()
+    quarantine.insert(0, "source_line", [idx + 2 for idx in quarantine.index])
+    quarantine["quarantine_reason"] = QUARANTINE_REASON
+    cleaned = cleaned.drop(index=sorted(moved))
+
+    cleaned["dq_flags"] = pd.Series({idx: "; ".join(flags[idx]) for idx in cleaned.index})
     changes = pd.DataFrame(
         changes, columns=["line", "customer_id", "column", "before", "after", "action", "reason"]
     )
-    return cleaned, changes
+    return cleaned, changes, quarantine.reset_index(drop=True)
 
 
 def strategy():
@@ -120,28 +129,29 @@ def strategy():
         "Already-empty values and N/A placeholders stay empty (MISSING).",
         f"Cross-field check: a created_date before the customer's {config.MIN_AGE_AT_CREATION}th birthday is FLAGGED and kept as is,",
         "because the date of birth or the creation date could be the wrong one.",
-        "Duplicate customer_id: the first occurrence is kept, later ones are blanked.",
+        "Duplicate customer_id: the first occurrence stays in the cleaned file; later ones are",
+        "QUARANTINED, meaning moved unchanged to customers_quarantine.csv for manual review.",
         "Every blanked or missing cell is recorded in the row's dq_flags column.",
-        "No rows are deleted, so no customer is silently lost.",
+        "Rows are never deleted: each one is either in the cleaned file or in the quarantine file.",
     ]
 
 
-def summary(df, cleaned, changes):
+def summary(df, cleaned, changes, quarantine):
     flagged = int((cleaned["dq_flags"] != "").sum())
     lines = [
         f"Rows in: {len(df)}",
-        f"Rows out: {len(cleaned)} (no rows deleted)",
+        f"Rows out: {len(cleaned)} cleaned + {len(quarantine)} quarantined (no rows deleted)",
         f"Rows with at least one dq_flags entry: {flagged}",
         "",
-        f"{'column':<16}" + "".join(f"{a:>11}" for a, _ in ACTIONS),
+        f"{'column':<16}" + "".join(f"{a:>13}" for a, _ in ACTIONS),
     ]
     counts = changes.groupby(["column", "action"]).size()
     totals = [0] * len(ACTIONS)
     for col in config.EXPECTED_COLUMNS:
         row = [int(counts.get((col, a), 0)) for a, _ in ACTIONS]
         totals = [t + n for t, n in zip(totals, row)]
-        lines.append(f"{col:<16}" + "".join(f"{n:>11}" for n in row))
-    lines.append(f"{'total':<16}" + "".join(f"{n:>11}" for n in totals))
+        lines.append(f"{col:<16}" + "".join(f"{n:>13}" for n in row))
+    lines.append(f"{'total':<16}" + "".join(f"{n:>13}" for n in totals))
     return lines
 
 
@@ -183,7 +193,7 @@ def post_validation(df, cleaned):
     return lines
 
 
-def build_report(df, cleaned, changes):
+def build_report(df, cleaned, changes, quarantine):
     out = [
         "CLEANING LOG",
         f"Source: {config.RAW_FILE.name}",
@@ -191,7 +201,7 @@ def build_report(df, cleaned, changes):
     ]
     sections = [
         ("1. STRATEGY", lambda: strategy()),
-        ("2. SUMMARY", lambda: summary(df, cleaned, changes)),
+        ("2. SUMMARY", lambda: summary(df, cleaned, changes, quarantine)),
         ("3. POST-VALIDATION", lambda: post_validation(df, cleaned)),
         ("4. EVERY CHANGE", lambda: details(changes)),
     ]
@@ -204,9 +214,10 @@ def build_report(df, cleaned, changes):
 def main():
     config.OUTPUT_DIR.mkdir(exist_ok=True)
     df = load_raw()
-    cleaned, changes = clean(df)
+    cleaned, changes, quarantine = clean(df)
     cleaned.to_csv(config.OUTPUT_DIR / "customers_cleaned.csv", index=False)
-    report = build_report(df, cleaned, changes)
+    quarantine.to_csv(QUARANTINE_FILE, index=False)
+    report = build_report(df, cleaned, changes, quarantine)
     (config.OUTPUT_DIR / "cleaning_log.txt").write_text(report, encoding="utf-8")
     print(report)
 
