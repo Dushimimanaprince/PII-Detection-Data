@@ -67,7 +67,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 66,E***,A***,e***@mail.example.com,***-***-9903,1969-**-**,[MASKED ADDRESS],109189.82,inactive,2015-06-24,
 67,S***,T***,s***@mail.example.com,***-***-3492,1976-**-**,[MASKED ADDRESS],212376.47,inactive,2016-09-15,
 68,J***,W***,j***@example.org,***-***-3529,1949-**-**,[MASKED ADDRESS],174853.37,suspended,2016-06-28,
-69,K***,G***,k***@example.net,***-***-8994,2000-**-**,[MASKED ADDRESS],239454.3,suspended,2016-07-04,
+69,K***,G***,k***@example.net,***-***-8994,2000-**-**,[MASKED ADDRESS],239454.3,suspended,2016-07-04,created_date: created before customer turned 18
 70,M***,A***,m***@example.org,***-***-1474,1947-**-**,[MASKED ADDRESS],107466.31,active,2018-09-14,
 71,J***,P***,j***@example.org,***-***-2293,1984-**-**,[MASKED ADDRESS],58340.96,inactive,2025-05-15,
 72,T***,P***,t***@example.com,***-***-9955,1955-**-**,[MASKED ADDRESS],163455.0,inactive,2026-05-15,
@@ -75,7 +75,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 74,J***,R***,j***@example.com,***-***-9138,1998-**-**,[MASKED ADDRESS],74428.96,active,2024-05-22,
 75,W***,L***,w***@example.com,***-***-1645,1964-**-**,[MASKED ADDRESS],47108.28,inactive,2020-12-14,
 76,B***,M***,b***@example.org,***-***-9697,1977-**-**,[MASKED ADDRESS],233085.42,inactive,2026-06-26,
-77,L***,A***,l***@example.com,***-***-4696,2000-**-**,[MASKED ADDRESS],47144.21,inactive,2015-05-18,
+77,L***,A***,l***@example.com,***-***-4696,2000-**-**,[MASKED ADDRESS],47144.21,inactive,2015-05-18,created_date: created before customer turned 18
 78,L***,A***,l***@example.net,***-***-5295,1982-**-**,[MASKED ADDRESS],127953.1,suspended,2023-06-20,
 79,J***,L***,j***@example.com,***-***-5951,1986-**-**,[MASKED ADDRESS],92525.29,inactive,2016-02-08,
 80,K***,J***,k***@mail.example.com,***-***-9850,1971-**-**,[MASKED ADDRESS],204742.93,suspended,2021-05-02,
@@ -90,7 +90,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 89,J***,W***,j***@mail.example.com,***-***-7105,1996-**-**,[MASKED ADDRESS],147076.88,suspended,2016-07-12,
 90,M***,R***,m***@example.com,***-***-6119,1967-**-**,[MASKED ADDRESS],167228.1,active,2016-06-28,
 91,E***,L***,e***@example.com,***-***-4705,1996-**-**,[MASKED ADDRESS],171095.06,suspended,2015-10-22,
-92,S***,S***,s***@example.org,***-***-6062,2003-**-**,[MASKED ADDRESS],148060.07,inactive,2016-03-24,
+92,S***,S***,s***@example.org,***-***-6062,2003-**-**,[MASKED ADDRESS],148060.07,inactive,2016-03-24,created_date: created before customer turned 18
 93,M***,W***,m***@example.org,***-***-8432,1966-**-**,[MASKED ADDRESS],154399.44,active,2017-03-25,
 94,M***,J***,m***@example.com,***-***-7947,1976-**-**,[MASKED ADDRESS],188047.95,active,2020-07-04,
 95,C***,P***,c***@mail.example.com,***-***-6053,1947-**-**,[MASKED ADDRESS],71337.7,active,2017-05-10,
@@ -111,7 +111,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 110,J***,A***,j***@mail.example.com,***-***-7256,1977-**-**,[MASKED ADDRESS],57340.49,inactive,2015-11-16,
 111,L***,M***,l***@example.com,***-***-3042,1963-**-**,[MASKED ADDRESS],219924.92,active,2021-02-08,
 112,P***,L***,p***@example.net,***-***-1872,1970-**-**,[MASKED ADDRESS],107481.49,active,2020-02-27,
-113,N***,S***,n***@example.org,***-***-5700,2003-**-**,[MASKED ADDRESS],158453.83,active,2015-05-07,
+113,N***,S***,n***@example.org,***-***-5700,2003-**-**,[MASKED ADDRESS],158453.83,active,2015-05-07,created_date: created before customer turned 18
 114,E***,M***,e***@mail.example.com,***-***-4893,1964-**-**,[MASKED ADDRESS],124908.09,active,2022-10-18,
 115,M***,L***,m***@example.org,***-***-5772,1972-**-**,[MASKED ADDRESS],116312.33,suspended,2025-02-17,
 116,L***,W***,l***@example.com,***-***-1713,1985-**-**,[MASKED ADDRESS],195166.24,inactive,2018-12-22,
@@ -132,7 +132,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 131,R***,L***,r***@example.net,***-***-7825,1984-**-**,[MASKED ADDRESS],164084.35,inactive,2022-04-26,
 132,B***,M***,b***@mail.example.com,***-***-1981,1955-**-**,[MASKED ADDRESS],100120.82,active,2020-12-11,
 133,M***,,m***@example.org,***-***-9437,1980-**-**,[MASKED ADDRESS],84703.99,active,2017-02-02,last_name: not alphabetic
-134,C***,G***,c***@mail.example.com,***-***-6364,2004-**-**,,133632.29,suspended,2022-08-10,address: length outside 10-200
+134,C***,G***,c***@mail.example.com,***-***-6364,2004-**-**,,133632.29,suspended,2022-08-10,address: length outside 10-200; created_date: created before customer turned 18
 135,A***,S***,a***@example.com,***-***-8491,1960-**-**,[MASKED ADDRESS],87647.54,suspended,,created_date: not in YYYY-MM-DD format
 136,C***,M***,c***@example.com,***-***-3194,2001-**-**,[MASKED ADDRESS],,active,2024-09-07,income: missing value
 137,L***,M***,l***@example.net,,1973-**-**,[MASKED ADDRESS],111507.59,inactive,2023-06-25,phone: missing value
@@ -163,7 +163,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 162,,C***,j***@example.net,***-***-6253,1960-**-**,[MASKED ADDRESS],91706.2,active,2023-10-24,first_name: length outside 2-50
 163,B***,L***,b***@mail.example.com,,1967-**-**,[MASKED ADDRESS],175617.38,inactive,2017-05-13,phone: not in XXX-XXX-XXXX format
 164,,H***,b***@mail.example.com,***-***-5927,1999-**-**,[MASKED ADDRESS],115487.63,inactive,2023-09-05,first_name: length outside 2-50
-,A***,D***,a***@example.net,***-***-2295,2004-**-**,[MASKED ADDRESS],181611.96,active,2015-05-13,customer_id: duplicate customer_id
+,A***,D***,a***@example.net,***-***-2295,2004-**-**,[MASKED ADDRESS],181611.96,active,2015-05-13,created_date: created before customer turned 18; customer_id: duplicate customer_id
 166,K***,M***,k***@example.com,***-***-4555,1975-**-**,[MASKED ADDRESS],,active,2026-02-24,"income: income above 10,000,000"
 167,S***,R***,s***@example.org,***-***-4350,1970-**-**,[MASKED ADDRESS],126845.1,,2020-05-09,account_status: not one of active / inactive / suspended
 168,L***,T***,l***@mail.example.com,***-***-8692,1993-**-**,,37691.67,active,2026-03-01,address: length outside 10-200
@@ -193,7 +193,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 192,D***,R***,,***-***-3623,1966-**-**,[MASKED ADDRESS],161509.19,active,2025-11-14,email: missing value
 193,B***,S***,b***@example.org,***-***-8037,1969-**-**,[MASKED ADDRESS],187493.01,active,2024-02-26,
 194,K***,G***,k***@example.net,***-***-8496,1952-**-**,[MASKED ADDRESS],,suspended,2021-10-04,"income: income above 10,000,000"
-195,M***,L***,m***@mail.example.com,***-***-5455,2003-**-**,[MASKED ADDRESS],52986.67,inactive,2016-03-12,
+195,M***,L***,m***@mail.example.com,***-***-5455,2003-**-**,[MASKED ADDRESS],52986.67,inactive,2016-03-12,created_date: created before customer turned 18
 196,E***,,e***@mail.example.com,***-***-3258,1981-**-**,[MASKED ADDRESS],175007.78,suspended,2017-09-06,last_name: not alphabetic
 197,A***,M***,a***@example.org,***-***-5240,1984-**-**,[MASKED ADDRESS],56945.36,inactive,2023-09-21,
 198,A***,W***,a***@mail.example.com,,1976-**-**,[MASKED ADDRESS],89923.06,inactive,2018-09-10,phone: not in XXX-XXX-XXXX format
@@ -205,7 +205,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 204,J***,L***,j***@example.com,***-***-5558,,[MASKED ADDRESS],28524.29,suspended,2016-12-15,date_of_birth: date of birth in the future
 205,M***,R***,m***@example.com,***-***-4568,1972-**-**,[MASKED ADDRESS],99604.09,suspended,2017-10-28,
 206,A***,S***,a***@example.net,***-***-1793,,[MASKED ADDRESS],225039.77,active,2022-08-01,date_of_birth: date of birth in the future
-207,M***,M***,m***@example.org,***-***-5341,2000-**-**,[MASKED ADDRESS],106830.88,suspended,2017-01-13,
+207,M***,M***,m***@example.org,***-***-5341,2000-**-**,[MASKED ADDRESS],106830.88,suspended,2017-01-13,created_date: created before customer turned 18
 208,K***,W***,,***-***-2494,1990-**-**,[MASKED ADDRESS],56132.36,active,2023-11-15,email: invalid email format
 209,J***,S***,,***-***-3165,1975-**-**,[MASKED ADDRESS],49878.73,inactive,2019-03-13,email: invalid email format
 210,W***,L***,w***@example.org,***-***-1509,1984-**-**,[MASKED ADDRESS],161152.97,active,2021-10-22,

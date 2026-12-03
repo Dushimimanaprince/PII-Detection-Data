@@ -6,7 +6,8 @@ Line numbers refer to lines in the raw CSV file (header = line 1).
 ===========
 Fixable formatting problems are corrected automatically:
   - whitespace trimmed in every column
-  - names converted to Title Case
+  - names converted to Title Case (Mc prefix handled: Mcdonald -> McDonald;
+    Mac prefix is left alone because Mack, Mace and Macy are real names)
   - phones converted to XXX-XXX-XXXX (leading country code 1 removed)
   - dates converted to YYYY-MM-DD from the formats listed in config.py
     ambiguous dates: dash-separated values are read day-first (04-05-1990 = 4 May),
@@ -14,6 +15,8 @@ Fixable formatting problems are corrected automatically:
   - account_status trimmed and lowercased
 A value that still fails validation after formatting is BLANKED, never guessed.
 Already-empty values and N/A placeholders stay empty (MISSING).
+Cross-field check: a created_date before the customer's 18th birthday is FLAGGED and kept as is,
+because the date of birth or the creation date could be the wrong one.
 Duplicate customer_id: the first occurrence is kept, later ones are blanked.
 Every blanked or missing cell is recorded in the row's dq_flags column.
 No rows are deleted, so no customer is silently lost.
@@ -22,30 +25,31 @@ No rows are deleted, so no customer is silently lost.
 ==========
 Rows in: 220
 Rows out: 220 (no rows deleted)
-Rows with at least one dq_flags entry: 72
+Rows with at least one dq_flags entry: 78
 
-column           normalized  blanked  missing
-customer_id               0        4        0
-first_name                8        4        4
-last_name                 8        4        0
-email                     0        4        4
-phone                     4        4        4
-date_of_birth             4       12        0
-address                   0        3        5
-income                    0        8        4
-account_status            8        4        0
-created_date              0        4        0
-total                    32       51       21
+column           normalized    blanked    missing    flagged
+customer_id               0          4          0          0
+first_name                8          4          4          0
+last_name                 8          4          0          0
+email                     0          4          4          0
+phone                     4          4          4          0
+date_of_birth             4         12          0          0
+address                   0          3          5          0
+income                    0          8          4          0
+account_status            8          4          0          0
+created_date              0          4          0          8
+total                    32         51         21          8
 
 3. POST-VALIDATION
 ==================
             rows failing  total failures
-before                92             100
-after                 72              72
+before                96             108
+after                 78              80
 
 Remaining failures by column and rule:
   account_status: missing value (4)
   address: missing value (8)
+  created_date: created before customer turned 18 (8)
   created_date: missing value (4)
   customer_id: missing value (4)
   date_of_birth: missing value (12)
@@ -55,8 +59,8 @@ Remaining failures by column and rule:
   last_name: missing value (4)
   phone: missing value (8)
 
-Remaining failures that are not 'missing value': 0
-Every remaining failure is a blanked or originally empty cell listed in dq_flags.
+Remaining failures that are not 'missing value': 8 (8 cross-field flags kept as is)
+Every remaining failure is recorded in the row's dq_flags column.
 
 4. EVERY CHANGE
 ===============
@@ -190,3 +194,14 @@ MISSING (already empty: flagged): 21
     line 185 (customer_id 184): '' -> ''   [missing value]
     line 215 (customer_id 214): '' -> ''   [missing value]
     line 221 (customer_id 220): '' -> ''   [missing value]
+
+FLAGGED (kept as is: two fields contradict each other, so we cannot tell which is wrong): 8
+  created_date (8)
+    line 70 (customer_id 69): '2016-07-04' -> '2016-07-04'   [created before customer turned 18]
+    line 78 (customer_id 77): '2015-05-18' -> '2015-05-18'   [created before customer turned 18]
+    line 93 (customer_id 92): '2016-03-24' -> '2016-03-24'   [created before customer turned 18]
+    line 114 (customer_id 113): '2015-05-07' -> '2015-05-07'   [created before customer turned 18]
+    line 135 (customer_id 134): '2022-08-10' -> '2022-08-10'   [created before customer turned 18]
+    line 166 (customer_id 61): '2015-05-13' -> '2015-05-13'   [created before customer turned 18]
+    line 196 (customer_id 195): '2016-03-12' -> '2016-03-12'   [created before customer turned 18]
+    line 208 (customer_id 207): '2017-01-13' -> '2017-01-13'   [created before customer turned 18]

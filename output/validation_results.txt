@@ -6,9 +6,9 @@ A row can fail several rules; each failure is listed separately.
 1. SUMMARY
 ==========
 Rows validated: 220
-Rows passing every rule: 128
-Rows with at least one failure: 92
-Total rule failures: 100
+Rows passing every rule: 124
+Rows with at least one failure: 96
+Total rule failures: 108
 
 column           failures
 customer_id             8
@@ -20,7 +20,7 @@ date_of_birth          16
 address                 8
 income                 12
 account_status         12
-created_date            4
+created_date           12
 
 2. FAILURES BY COLUMN AND RULE
 ==============================
@@ -159,7 +159,16 @@ account_status: 12 failures
     line 194 (customer_id 193): ' active '
     line 218 (customer_id 217): ' inactive '
 
-created_date: 4 failures
+created_date: 12 failures
+  created before customer turned 18 (8)
+    line 70 (customer_id 69): '2016-07-04'
+    line 78 (customer_id 77): '2015-05-18'
+    line 93 (customer_id 92): '2016-03-24'
+    line 114 (customer_id 113): '2015-05-07'
+    line 135 (customer_id 134): '2022-08-10'
+    line 166 (customer_id 61): '2015-05-13'
+    line 196 (customer_id 195): '2016-03-12'
+    line 208 (customer_id 207): '2017-01-13'
   not in YYYY-MM-DD format (3)
     line 136 (customer_id 135): '13/40/2026'
     line 213 (customer_id 212): 'not-a-date'

@@ -67,7 +67,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 66,Elizabeth,Anderson,elizabeth.anderson66@mail.example.com,553-540-9903,1969-08-11,"3190 Pine Road, Arlington, VA 22201",109189.82,inactive,2015-06-24,
 67,Steven,Thompson,steven.thompson67@mail.example.com,595-879-3492,1976-01-05,"8329 Highland Avenue, Franklin, TN 37064",212376.47,inactive,2016-09-15,
 68,James,White,james.white68@example.org,619-870-3529,1949-08-26,"4442 Birch Court, Arlington, VA 22201",174853.37,suspended,2016-06-28,
-69,Kenneth,Gonzalez,kenneth.gonzalez69@example.net,841-935-8994,2000-09-02,"1221 Pine Road, Clinton, NY 13323",239454.3,suspended,2016-07-04,
+69,Kenneth,Gonzalez,kenneth.gonzalez69@example.net,841-935-8994,2000-09-02,"1221 Pine Road, Clinton, NY 13323",239454.3,suspended,2016-07-04,created_date: created before customer turned 18
 70,Michael,Anderson,michael.anderson70@example.org,910-506-1474,1947-06-26,"1019 Elm Street, Franklin, TN 37064",107466.31,active,2018-09-14,
 71,Joshua,Perez,joshua.perez71@example.org,374-379-2293,1984-07-20,"4045 Sunset Boulevard, Arlington, VA 22201",58340.96,inactive,2025-05-15,
 72,Thomas,Perez,thomas.perez72@example.com,676-494-9955,1955-02-15,"5761 Highland Avenue, Clinton, NY 13323",163455.0,inactive,2026-05-15,
@@ -75,7 +75,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 74,Joshua,Ramirez,joshua.ramirez74@example.com,820-963-9138,1998-05-25,"3870 Highland Avenue, Franklin, TN 37064",74428.96,active,2024-05-22,
 75,William,Lee,william.lee75@example.com,842-861-1645,1964-08-02,"9595 Birch Court, Fairview, TX 75001",47108.28,inactive,2020-12-14,
 76,Barbara,Miller,barbara.miller76@example.org,752-574-9697,1977-05-27,"2795 Elm Street, Madison, WI 53703",233085.42,inactive,2026-06-26,
-77,Linda,Anderson,linda.anderson77@example.com,344-972-4696,2000-11-24,"6611 River Drive, Franklin, TN 37064",47144.21,inactive,2015-05-18,
+77,Linda,Anderson,linda.anderson77@example.com,344-972-4696,2000-11-24,"6611 River Drive, Franklin, TN 37064",47144.21,inactive,2015-05-18,created_date: created before customer turned 18
 78,Linda,Anderson,linda.anderson78@example.net,888-966-5295,1982-07-27,"6186 Oak Avenue, Georgetown, OH 45121",127953.1,suspended,2023-06-20,
 79,Joseph,Lee,joseph.lee79@example.com,850-675-5951,1986-07-04,"2390 Maple Street, Springfield, IL 62701",92525.29,inactive,2016-02-08,
 80,Kenneth,Jones,kenneth.jones80@mail.example.com,664-579-9850,1971-10-24,"2631 Willow Way, Riverside, CA 92501",204742.93,suspended,2021-05-02,
@@ -90,7 +90,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 89,Jennifer,Williams,jennifer.williams89@mail.example.com,298-962-7105,1996-03-18,"1082 Highland Avenue, Salem, OR 97301",147076.88,suspended,2016-07-12,
 90,Margaret,Ramirez,margaret.ramirez90@example.com,494-814-6119,1967-02-19,"8413 Pine Road, Fairview, TX 75001",167228.1,active,2016-06-28,
 91,Emily,Lopez,emily.lopez91@example.com,980-485-4705,1996-07-28,"9290 Highland Avenue, Arlington, VA 22201",171095.06,suspended,2015-10-22,
-92,Sarah,Smith,sarah.smith92@example.org,479-919-6062,2003-06-12,"200 Cedar Lane, Fairview, TX 75001",148060.07,inactive,2016-03-24,
+92,Sarah,Smith,sarah.smith92@example.org,479-919-6062,2003-06-12,"200 Cedar Lane, Fairview, TX 75001",148060.07,inactive,2016-03-24,created_date: created before customer turned 18
 93,Mary,Williams,mary.williams93@example.org,585-629-8432,1966-03-12,"5205 Birch Court, Arlington, VA 22201",154399.44,active,2017-03-25,
 94,Michelle,Johnson,michelle.johnson94@example.com,478-653-7947,1976-10-15,"6885 Elm Street, Georgetown, OH 45121",188047.95,active,2020-07-04,
 95,Charles,Perez,charles.perez95@mail.example.com,739-883-6053,1947-04-13,"9919 Maple Street, Springfield, IL 62701",71337.7,active,2017-05-10,
@@ -111,7 +111,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 110,Joshua,Anderson,joshua.anderson110@mail.example.com,987-488-7256,1977-09-14,"2755 Pine Road, Arlington, VA 22201",57340.49,inactive,2015-11-16,
 111,Lisa,Moore,lisa.moore111@example.com,928-728-3042,1963-02-25,"2726 Elm Street, Madison, WI 53703",219924.92,active,2021-02-08,
 112,Paul,Lewis,paul.lewis112@example.net,227-624-1872,1970-09-12,"3962 Willow Way, Riverside, CA 92501",107481.49,active,2020-02-27,
-113,Nancy,Sanchez,nancy.sanchez113@example.org,340-239-5700,2003-08-23,"2373 Sunset Boulevard, Madison, WI 53703",158453.83,active,2015-05-07,
+113,Nancy,Sanchez,nancy.sanchez113@example.org,340-239-5700,2003-08-23,"2373 Sunset Boulevard, Madison, WI 53703",158453.83,active,2015-05-07,created_date: created before customer turned 18
 114,Elizabeth,Moore,elizabeth.moore114@mail.example.com,313-495-4893,1964-02-02,"4006 Willow Way, Arlington, VA 22201",124908.09,active,2022-10-18,
 115,Mary,Lee,mary.lee115@example.org,935-347-5772,1972-01-20,"5880 Pine Road, Arlington, VA 22201",116312.33,suspended,2025-02-17,
 116,Lisa,Williams,lisa.williams116@example.com,599-681-1713,1985-07-12,"4255 Maple Street, Franklin, TN 37064",195166.24,inactive,2018-12-22,
@@ -132,7 +132,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 131,Robert,Lee,robert.lee131@example.net,866-415-7825,1984-11-01,"8259 River Drive, Clinton, NY 13323",164084.35,inactive,2022-04-26,
 132,Betty,Martinez,betty.martinez132@mail.example.com,274-905-1981,1955-08-14,"8033 Sunset Boulevard, Georgetown, OH 45121",100120.82,active,2020-12-11,
 133,Matthew,,matthew.gonzalez133@example.org,978-579-9437,1980-02-11,"4060 Sunset Boulevard, Riverside, CA 92501",84703.99,active,2017-02-02,last_name: not alphabetic
-134,Charles,Gonzalez,charles.gonzalez134@mail.example.com,454-363-6364,2004-10-24,,133632.29,suspended,2022-08-10,address: length outside 10-200
+134,Charles,Gonzalez,charles.gonzalez134@mail.example.com,454-363-6364,2004-10-24,,133632.29,suspended,2022-08-10,address: length outside 10-200; created_date: created before customer turned 18
 135,Ashley,Smith,ashley.smith135@example.com,602-717-8491,1960-04-19,"5881 Maple Street, Springfield, IL 62701",87647.54,suspended,,created_date: not in YYYY-MM-DD format
 136,Charles,Moore,charles.moore136@example.com,310-641-3194,2001-05-24,"6092 Willow Way, Franklin, TN 37064",,active,2024-09-07,income: missing value
 137,Lisa,Moore,lisa.moore137@example.net,,1973-09-09,"2046 Cedar Lane, Riverside, CA 92501",111507.59,inactive,2023-06-25,phone: missing value
@@ -163,7 +163,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 162,,Clark,joseph.clark162@example.net,791-812-6253,1960-05-05,"8640 Pine Road, Greenville, SC 29601",91706.2,active,2023-10-24,first_name: length outside 2-50
 163,Barbara,Lee,barbara.lee163@mail.example.com,,1967-11-22,"6344 River Drive, Franklin, TN 37064",175617.38,inactive,2017-05-13,phone: not in XXX-XXX-XXXX format
 164,,Harris,barbara.harris164@mail.example.com,446-430-5927,1999-12-05,"7686 Maple Street, Salem, OR 97301",115487.63,inactive,2023-09-05,first_name: length outside 2-50
-,Anthony,Davis,anthony.davis165@example.net,408-538-2295,2004-08-28,"6179 Oak Avenue, Salem, OR 97301",181611.96,active,2015-05-13,customer_id: duplicate customer_id
+,Anthony,Davis,anthony.davis165@example.net,408-538-2295,2004-08-28,"6179 Oak Avenue, Salem, OR 97301",181611.96,active,2015-05-13,created_date: created before customer turned 18; customer_id: duplicate customer_id
 166,Kevin,Martin,kevin.martin166@example.com,274-392-4555,1975-04-28,"5555 Elm Street, Springfield, IL 62701",,active,2026-02-24,"income: income above 10,000,000"
 167,Steven,Robinson,steven.robinson167@example.org,912-818-4350,1970-04-18,"5369 Elm Street, Greenville, SC 29601",126845.1,,2020-05-09,account_status: not one of active / inactive / suspended
 168,Lisa,Taylor,lisa.taylor168@mail.example.com,677-300-8692,1993-06-07,,37691.67,active,2026-03-01,address: length outside 10-200
@@ -193,7 +193,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 192,David,Robinson,,728-378-3623,1966-09-14,"7670 Pine Road, Greenville, SC 29601",161509.19,active,2025-11-14,email: missing value
 193,Betty,Smith,betty.smith193@example.org,660-806-8037,1969-01-23,"3619 Pine Road, Clinton, NY 13323",187493.01,active,2024-02-26,
 194,Kenneth,Garcia,kenneth.garcia194@example.net,533-401-8496,1952-05-22,"8119 River Drive, Franklin, TN 37064",,suspended,2021-10-04,"income: income above 10,000,000"
-195,Matthew,Lopez,matthew.lopez195@mail.example.com,525-663-5455,2003-10-19,"1488 Cedar Lane, Franklin, TN 37064",52986.67,inactive,2016-03-12,
+195,Matthew,Lopez,matthew.lopez195@mail.example.com,525-663-5455,2003-10-19,"1488 Cedar Lane, Franklin, TN 37064",52986.67,inactive,2016-03-12,created_date: created before customer turned 18
 196,Elizabeth,,elizabeth.taylor196@mail.example.com,628-810-3258,1981-07-14,"3143 Sunset Boulevard, Salem, OR 97301",175007.78,suspended,2017-09-06,last_name: not alphabetic
 197,Ashley,Martinez,ashley.martinez197@example.org,796-800-5240,1984-01-28,"5982 Maple Street, Madison, WI 53703",56945.36,inactive,2023-09-21,
 198,Ashley,Wilson,ashley.wilson198@mail.example.com,,1976-03-03,"9363 Maple Street, Georgetown, OH 45121",89923.06,inactive,2018-09-10,phone: not in XXX-XXX-XXXX format
@@ -205,7 +205,7 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 204,John,Lee,john.lee204@example.com,612-727-5558,,"8096 Birch Court, Arlington, VA 22201",28524.29,suspended,2016-12-15,date_of_birth: date of birth in the future
 205,Matthew,Ramirez,matthew.ramirez205@example.com,747-607-4568,1972-04-16,"4499 Birch Court, Clinton, NY 13323",99604.09,suspended,2017-10-28,
 206,Ashley,Sanchez,ashley.sanchez206@example.net,898-980-1793,,"7629 Maple Street, Riverside, CA 92501",225039.77,active,2022-08-01,date_of_birth: date of birth in the future
-207,Margaret,Miller,margaret.miller207@example.org,515-674-5341,2000-05-03,"6005 Elm Street, Riverside, CA 92501",106830.88,suspended,2017-01-13,
+207,Margaret,Miller,margaret.miller207@example.org,515-674-5341,2000-05-03,"6005 Elm Street, Riverside, CA 92501",106830.88,suspended,2017-01-13,created_date: created before customer turned 18
 208,Karen,White,,639-871-2494,1990-02-01,"3596 Sunset Boulevard, Riverside, CA 92501",56132.36,active,2023-11-15,email: invalid email format
 209,James,Smith,,323-632-3165,1975-02-08,"6376 Oak Avenue, Riverside, CA 92501",49878.73,inactive,2019-03-13,email: invalid email format
 210,William,Lee,william.lee210@example.org,466-378-1509,1984-11-06,"7310 Birch Court, Georgetown, OH 45121",161152.97,active,2021-10-22,
