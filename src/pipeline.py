@@ -48,6 +48,8 @@ class PipelineError(Exception):
 
 def setup_logging():
     """Log to the console and to output/pipeline.log with timestamps."""
+    if log.handlers:
+        return
     log.setLevel(logging.INFO)
     formatter = logging.Formatter("%(asctime)s %(levelname)-7s %(message)s")
     for handler in (
