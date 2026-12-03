@@ -1,0 +1,190 @@
+CLEANING LOG
+Source: customers_raw.csv
+Line numbers refer to lines in the raw CSV file (header = line 1).
+
+1. STRATEGY
+===========
+Fixable formatting problems are corrected automatically:
+  - whitespace trimmed in every column
+  - names converted to Title Case
+  - phones converted to XXX-XXX-XXXX (leading country code 1 removed)
+  - dates converted to YYYY-MM-DD from the formats listed in config.py
+  - account_status trimmed and lowercased
+A value that still fails validation after formatting is BLANKED, never guessed.
+Already-empty values and N/A placeholders stay empty (MISSING).
+Duplicate customer_id: the first occurrence is kept, later ones are blanked.
+Every blanked or missing cell is recorded in the row's dq_flags column.
+No rows are deleted, so no customer is silently lost.
+
+2. SUMMARY
+==========
+Rows in: 220
+Rows out: 220 (no rows deleted)
+Rows with at least one dq_flags entry: 72
+
+column           normalized  blanked  missing
+customer_id               0        4        0
+first_name                8        4        4
+last_name                 8        4        0
+email                     0        4        4
+phone                     4        4        4
+date_of_birth             4       12        0
+address                   0        3        5
+income                    0        8        4
+account_status            8        4        0
+created_date              0        4        0
+total                    32       51       21
+
+3. POST-VALIDATION
+==================
+            rows failing  total failures
+before                92             100
+after                 72              72
+
+Remaining failures by column and rule:
+  account_status: missing value (4)
+  address: missing value (8)
+  created_date: missing value (4)
+  customer_id: missing value (4)
+  date_of_birth: missing value (12)
+  email: missing value (8)
+  first_name: missing value (8)
+  income: missing value (12)
+  last_name: missing value (4)
+  phone: missing value (8)
+
+Remaining failures that are not 'missing value': 0
+Every remaining failure is a blanked or originally empty cell listed in dq_flags.
+
+4. EVERY CHANGE
+===============
+
+NORMALIZED (fixed automatically): 32
+  first_name (8)
+    line 145 (customer_id 144): 'JOSEPH' -> 'Joseph'
+    line 159 (customer_id 158): '  Mark  ' -> 'Mark'
+    line 160 (customer_id 159): 'MATTHEW' -> 'Matthew'
+    line 162 (customer_id 161): 'MICHAEL' -> 'Michael'
+    line 187 (customer_id 186): '  Barbara  ' -> 'Barbara'
+    line 194 (customer_id 193): '  Betty  ' -> 'Betty'
+    line 206 (customer_id 205): 'MATTHEW' -> 'Matthew'
+    line 218 (customer_id 217): '  Kevin  ' -> 'Kevin'
+  last_name (8)
+    line 145 (customer_id 144): 'martinez' -> 'Martinez'
+    line 159 (customer_id 158): ' Garcia' -> 'Garcia'
+    line 160 (customer_id 159): 'brown' -> 'Brown'
+    line 162 (customer_id 161): 'martin' -> 'Martin'
+    line 187 (customer_id 186): ' Perez' -> 'Perez'
+    line 194 (customer_id 193): ' Smith' -> 'Smith'
+    line 206 (customer_id 205): 'ramirez' -> 'Ramirez'
+    line 218 (customer_id 217): ' Johnson' -> 'Johnson'
+  phone (4)
+    line 196 (customer_id 195): '525.663.5455' -> '525-663-5455'
+    line 198 (customer_id 197): '(796) 800-5240' -> '796-800-5240'
+    line 208 (customer_id 207): '(515) 674-5341' -> '515-674-5341'
+    line 211 (customer_id 210): '+1-466-378-1509' -> '466-378-1509'
+  date_of_birth (4)
+    line 151 (customer_id 150): 'March 25, 1972' -> '1972-03-25'
+    line 158 (customer_id 157): 'November 10, 1970' -> '1970-11-10'
+    line 181 (customer_id 180): '21-04-1964' -> '1964-04-21'
+    line 184 (customer_id 183): '12/18/1995' -> '1995-12-18'
+  account_status (8)
+    line 145 (customer_id 144): 'SUSPENDED' -> 'suspended'
+    line 159 (customer_id 158): ' suspended ' -> 'suspended'
+    line 160 (customer_id 159): 'SUSPENDED' -> 'suspended'
+    line 162 (customer_id 161): 'ACTIVE' -> 'active'
+    line 187 (customer_id 186): ' inactive ' -> 'inactive'
+    line 194 (customer_id 193): ' active ' -> 'active'
+    line 206 (customer_id 205): 'SUSPENDED' -> 'suspended'
+    line 218 (customer_id 217): ' inactive ' -> 'inactive'
+
+BLANKED (could not be fixed: value removed and flagged): 51
+  customer_id (4)
+    line 166 (customer_id 61): '61' -> ''   [duplicate customer_id]
+    line 170 (customer_id 57): '57' -> ''   [duplicate customer_id]
+    line 202 (customer_id 31): '31' -> ''   [duplicate customer_id]
+    line 203 (customer_id 64): '64' -> ''   [duplicate customer_id]
+  first_name (4)
+    line 148 (customer_id 147): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus' -> ''   [length outside 2-50]
+    line 161 (customer_id 160): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus' -> ''   [length outside 2-50]
+    line 163 (customer_id 162): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus' -> ''   [length outside 2-50]
+    line 165 (customer_id 164): 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus' -> ''   [length outside 2-50]
+  last_name (4)
+    line 134 (customer_id 133): "O'Br13n" -> ''   [not alphabetic]
+    line 179 (customer_id 178): 'Smith$' -> ''   [not alphabetic]
+    line 197 (customer_id 196): '123456' -> ''   [not alphabetic]
+    line 220 (customer_id 219): "O'Br13n" -> ''   [not alphabetic]
+  email (4)
+    line 150 (customer_id 149): 'missing.domain@' -> ''   [invalid email format]
+    line 156 (customer_id 155): '@nodomain.com' -> ''   [invalid email format]
+    line 209 (customer_id 208): 'spaced name@example.com' -> ''   [invalid email format]
+    line 210 (customer_id 209): 'not-an-email' -> ''   [invalid email format]
+  phone (4)
+    line 140 (customer_id 139): '12345' -> ''   [not in XXX-XXX-XXXX format]
+    line 164 (customer_id 163): '555-CALL-NOW' -> ''   [not in XXX-XXX-XXXX format]
+    line 199 (customer_id 198): '555-CALL-NOW' -> ''   [not in XXX-XXX-XXXX format]
+    line 216 (customer_id 215): '000-000-0000000' -> ''   [not in XXX-XXX-XXXX format]
+  date_of_birth (12)
+    line 143 (customer_id 142): '1838-02-28' -> ''   [age over 150]
+    line 149 (customer_id 148): '2024-02-30' -> ''   [not a real calendar date]
+    line 152 (customer_id 151): '1859-02-26' -> ''   [age over 150]
+    line 153 (customer_id 152): '1990-13-05' -> ''   [not a real calendar date]
+    line 154 (customer_id 153): '1839-02-06' -> ''   [age over 150]
+    line 155 (customer_id 154): '1868-01-07' -> ''   [age over 150]
+    line 177 (customer_id 176): '2027-12-21' -> ''   [date of birth in the future]
+    line 183 (customer_id 182): '2024-02-30' -> ''   [not a real calendar date]
+    line 188 (customer_id 187): '2024-02-30' -> ''   [not a real calendar date]
+    line 190 (customer_id 189): '2034-07-25' -> ''   [date of birth in the future]
+    line 205 (customer_id 204): '2027-10-23' -> ''   [date of birth in the future]
+    line 207 (customer_id 206): '2035-10-28' -> ''   [date of birth in the future]
+  address (3)
+    line 135 (customer_id 134): '1 A St' -> ''   [length outside 10-200]
+    line 169 (customer_id 168): '1 A St' -> ''   [length outside 10-200]
+    line 175 (customer_id 174): '1 A St' -> ''   [length outside 10-200]
+  income (8)
+    line 141 (customer_id 140): '48585388.93' -> ''   [income above 10,000,000]
+    line 144 (customer_id 143): '-15292.13' -> ''   [negative income]
+    line 147 (customer_id 146): '-27260.3' -> ''   [negative income]
+    line 167 (customer_id 166): '44036548.38' -> ''   [income above 10,000,000]
+    line 195 (customer_id 194): '25849779.11' -> ''   [income above 10,000,000]
+    line 200 (customer_id 199): '-7405.05' -> ''   [negative income]
+    line 201 (customer_id 200): '-48451.6' -> ''   [negative income]
+    line 219 (customer_id 218): '42946936.78' -> ''   [income above 10,000,000]
+  account_status (4)
+    line 146 (customer_id 145): 'closed' -> ''   [not one of active / inactive / suspended]
+    line 168 (customer_id 167): 'unknown' -> ''   [not one of active / inactive / suspended]
+    line 176 (customer_id 175): 'unknown' -> ''   [not one of active / inactive / suspended]
+    line 191 (customer_id 190): 'ACTIVE-ish' -> ''   [not one of active / inactive / suspended]
+  created_date (4)
+    line 136 (customer_id 135): '13/40/2026' -> ''   [not in YYYY-MM-DD format]
+    line 173 (customer_id 172): '2026-02-30' -> ''   [not a real calendar date]
+    line 213 (customer_id 212): 'not-a-date' -> ''   [not in YYYY-MM-DD format]
+    line 217 (customer_id 216): '13/40/2026' -> ''   [not in YYYY-MM-DD format]
+
+MISSING (already empty: flagged): 21
+  first_name (4)
+    line 157 (customer_id 156): '' -> ''   [missing value]
+    line 174 (customer_id 173): '' -> ''   [missing value]
+    line 186 (customer_id 185): '' -> ''   [missing value]
+    line 212 (customer_id 211): '' -> ''   [missing value]
+  email (4)
+    line 182 (customer_id 181): '' -> ''   [missing value]
+    line 193 (customer_id 192): '' -> ''   [missing value]
+    line 204 (customer_id 203): '' -> ''   [missing value]
+    line 214 (customer_id 213): '' -> ''   [missing value]
+  phone (4)
+    line 138 (customer_id 137): '' -> ''   [missing value]
+    line 142 (customer_id 141): '' -> ''   [missing value]
+    line 180 (customer_id 179): '' -> ''   [missing value]
+    line 192 (customer_id 191): '' -> ''   [missing value]
+  address (5)
+    line 139 (customer_id 138): '' -> ''   [missing value]
+    line 171 (customer_id 170): '' -> ''   [missing value]
+    line 172 (customer_id 171): '' -> ''   [missing value]
+    line 178 (customer_id 177): '' -> ''   [missing value]
+    line 189 (customer_id 188): 'N/A' -> ''   [missing value]
+  income (4)
+    line 137 (customer_id 136): '' -> ''   [missing value]
+    line 185 (customer_id 184): '' -> ''   [missing value]
+    line 215 (customer_id 214): '' -> ''   [missing value]
+    line 221 (customer_id 220): '' -> ''   [missing value]
