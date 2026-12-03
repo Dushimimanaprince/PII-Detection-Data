@@ -1,3 +1,5 @@
+import re
+
 import pandas as pd
 
 import config
@@ -99,14 +101,77 @@ def counts_section(original, masked):
     return lines
 
 
+MASKED_FORMATS = {
+    "first_name": re.compile(r"^.\*\*\*$"),
+    "last_name": re.compile(r"^.\*\*\*$"),
+    "address": re.compile(r"^\[MASKED ADDRESS\]$"),
+    "date_of_birth": re.compile(r"^\d{4}-\*\*-\*\*$"),
+}
+
+
+def find_leaks(masked):
+    leaks = {
+        "full email addresses": sum(int(masked[c].str.contains(config.EMAIL_FIND_REGEX).sum()) for c in config.PII_COLUMNS),
+        "full phone numbers": sum(int(masked[c].str.contains(config.PHONE_LOOSE_REGEX).sum()) for c in config.PII_COLUMNS),
+    }
+    for col, pattern in MASKED_FORMATS.items():
+        filled = masked[col] != ""
+        leaks[f"unmasked {col} cells"] = int((filled & ~masked[col].str.match(pattern)).sum())
+    return leaks
+
+
+def leak_lines(leaks):
+    return [f"{label.capitalize()} found: {n}" for label, n in leaks.items()]
+
+
 def leak_check_section(masked):
-    emails = sum(int(masked[c].str.contains(config.EMAIL_FIND_REGEX).sum()) for c in config.PII_COLUMNS)
-    phones = sum(int(masked[c].str.contains(config.PHONE_LOOSE_REGEX).sum()) for c in config.PII_COLUMNS)
     return [
-        "The Part 2 detection patterns were run over every PII column of the masked data.",
-        f"Full email addresses found: {emails}",
-        f"Full phone numbers found: {phones}",
+        "Every PII column of the masked data was checked: emails and phones with the Part 2",
+        "detection patterns, names, addresses and dates of birth against their masked format.",
+    ] + leak_lines(find_leaks(masked))
+
+
+QUASI_IDENTIFIERS = [
+    ("income",),
+    ("birth_year", "created_date"),
+    ("birth_year", "initials"),
+    ("birth_year", "email_domain"),
+    ("birth_year", "initials", "email_domain"),
+    ("birth_year", "phone_last4"),
+]
+
+
+def quasi_frame(masked):
+    q = pd.DataFrame(index=masked.index)
+    q["income"] = masked["income"]
+    q["created_date"] = masked["created_date"]
+    q["birth_year"] = masked["date_of_birth"].str[:4]
+    q["initials"] = (masked["first_name"].str[:1] + masked["last_name"].str[:1]).where(
+        (masked["first_name"] != "") & (masked["last_name"] != ""), "")
+    q["email_domain"] = masked["email"].str.partition("@")[2]
+    q["phone_last4"] = masked["phone"].str[-4:]
+    return q
+
+
+def reidentification_lines(masked):
+    q = quasi_frame(masked)
+    lines = [f"{'fields an outsider could combine':<44}{'records':>8}{'unique':>8}{'%':>8}"]
+    for cols in QUASI_IDENTIFIERS:
+        usable = q[list(cols)][(q[list(cols)] != "").all(axis=1)]
+        sizes = usable.groupby(list(cols)).transform("size")
+        unique = int((sizes == 1).sum())
+        pct = unique / max(len(usable), 1) * 100
+        lines.append(f"{' + '.join(cols):<44}{len(usable):>8}{unique:>8}{pct:>7.1f}%")
+    lines += [
+        "",
+        "unique = records that are the only one with that combination of values.",
+        "A unique record can be singled out by anyone who knows those facts about the person.",
+        "customer_id is also left unchanged, so it links this file back to the cleaned file.",
+        "Masking hides direct identifiers; it does not make this file anonymous.",
+        "Sharing it needs a data-sharing agreement, or further generalisation (for example",
+        "income bands and birth decade instead of exact values).",
     ]
+    return lines
 
 
 def build_report(original, masked):
@@ -116,6 +181,7 @@ def build_report(original, masked):
         ("2. BEFORE / AFTER", comparison_section(original, masked)),
         ("3. CELLS MASKED", counts_section(original, masked)),
         ("4. LEAK CHECK", leak_check_section(masked)),
+        ("5. RE-IDENTIFICATION RISK OF THE MASKED FILE", reidentification_lines(masked)),
     ]
     for title, lines in sections:
         out += ["", title, "=" * len(title)]
