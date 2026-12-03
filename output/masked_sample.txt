@@ -1,0 +1,122 @@
+MASKED SAMPLE
+Source: customers_cleaned.csv
+Output: customers_masked.csv
+
+1. MASKING RULES
+================
+first_name      John -> J***
+last_name       Doe -> D***
+email           john.doe@gmail.com -> j***@gmail.com
+phone           555-123-4567 -> ***-***-4567
+address         any address -> [MASKED ADDRESS]
+date_of_birth   1985-03-15 -> 1985-**-**
+
+Left unchanged: customer_id, income, account_status, created_date, dq_flags
+Empty cells stay empty: masking never invents a value.
+
+2. BEFORE / AFTER
+=================
+line 2 (customer_id 1)
+  first_name     Linda                                           -> L***
+  last_name      Smith                                           -> S***
+  email          linda.smith1@example.net                        -> l***@example.net
+  phone          450-428-3286                                    -> ***-***-3286
+  date_of_birth  1992-02-22                                      -> 1992-**-**
+  address        9035 Oak Avenue, Arlington, VA 22201            -> [MASKED ADDRESS]
+
+line 3 (customer_id 2)
+  first_name     Andrew                                          -> A***
+  last_name      Martin                                          -> M***
+  email          andrew.martin2@example.com                      -> a***@example.com
+  phone          774-403-9928                                    -> ***-***-9928
+  date_of_birth  1971-04-15                                      -> 1971-**-**
+  address        9754 Elm Street, Springfield, IL 62701          -> [MASKED ADDRESS]
+
+line 4 (customer_id 3)
+  first_name     Sarah                                           -> S***
+  last_name      Jones                                           -> J***
+  email          sarah.jones3@example.org                        -> s***@example.org
+  phone          981-544-2674                                    -> ***-***-2674
+  date_of_birth  1950-07-04                                      -> 1950-**-**
+  address        5981 Birch Court, Arlington, VA 22201           -> [MASKED ADDRESS]
+
+line 5 (customer_id 4)
+  first_name     Linda                                           -> L***
+  last_name      Robinson                                        -> R***
+  email          linda.robinson4@mail.example.com                -> l***@mail.example.com
+  phone          280-765-5803                                    -> ***-***-5803
+  date_of_birth  1998-11-20                                      -> 1998-**-**
+  address        6025 Highland Avenue, Georgetown, OH 45121      -> [MASKED ADDRESS]
+
+line 6 (customer_id 5)
+  first_name     Charles                                         -> C***
+  last_name      Williams                                        -> W***
+  email          charles.williams5@example.org                   -> c***@example.org
+  phone          303-589-5554                                    -> ***-***-5554
+  date_of_birth  1974-11-27                                      -> 1974-**-**
+  address        6077 Cedar Lane, Franklin, TN 37064             -> [MASKED ADDRESS]
+
+line 148 (customer_id 147)
+  first_name     (empty)                                         -> (empty)
+  last_name      Perez                                           -> P***
+  email          michael.perez147@example.org                    -> m***@example.org
+  phone          205-763-3587                                    -> ***-***-3587
+  date_of_birth  1971-11-16                                      -> 1971-**-**
+  address        7922 Pine Road, Clinton, NY 13323               -> [MASKED ADDRESS]
+
+line 134 (customer_id 133)
+  first_name     Matthew                                         -> M***
+  last_name      (empty)                                         -> (empty)
+  email          matthew.gonzalez133@example.org                 -> m***@example.org
+  phone          978-579-9437                                    -> ***-***-9437
+  date_of_birth  1980-02-11                                      -> 1980-**-**
+  address        4060 Sunset Boulevard, Riverside, CA 92501      -> [MASKED ADDRESS]
+
+line 150 (customer_id 149)
+  first_name     Joshua                                          -> J***
+  last_name      Martin                                          -> M***
+  email          (empty)                                         -> (empty)
+  phone          543-491-8444                                    -> ***-***-8444
+  date_of_birth  1986-09-17                                      -> 1986-**-**
+  address        8192 Cedar Lane, Salem, OR 97301                -> [MASKED ADDRESS]
+
+line 138 (customer_id 137)
+  first_name     Lisa                                            -> L***
+  last_name      Moore                                           -> M***
+  email          lisa.moore137@example.net                       -> l***@example.net
+  phone          (empty)                                         -> (empty)
+  date_of_birth  1973-09-09                                      -> 1973-**-**
+  address        2046 Cedar Lane, Riverside, CA 92501            -> [MASKED ADDRESS]
+
+line 143 (customer_id 142)
+  first_name     Mark                                            -> M***
+  last_name      Thompson                                        -> T***
+  email          mark.thompson142@example.org                    -> m***@example.org
+  phone          620-713-8726                                    -> ***-***-8726
+  date_of_birth  (empty)                                         -> (empty)
+  address        1120 Cedar Lane, Salem, OR 97301                -> [MASKED ADDRESS]
+
+line 135 (customer_id 134)
+  first_name     Charles                                         -> C***
+  last_name      Gonzalez                                        -> G***
+  email          charles.gonzalez134@mail.example.com            -> c***@mail.example.com
+  phone          454-363-6364                                    -> ***-***-6364
+  date_of_birth  2004-10-24                                      -> 2004-**-**
+  address        (empty)                                         -> (empty)
+
+
+3. CELLS MASKED
+===============
+column           masked cells  empty (left empty)
+first_name                212                   8
+last_name                 216                   4
+email                     212                   8
+phone                     212                   8
+date_of_birth             208                  12
+address                   212                   8
+
+4. LEAK CHECK
+=============
+The Part 2 detection patterns were run over every PII column of the masked data.
+Full email addresses found: 0
+Full phone numbers found: 0
