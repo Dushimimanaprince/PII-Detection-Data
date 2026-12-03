@@ -32,6 +32,10 @@ Email column: 216 values present, 213 matched, 3 not matched:
     line 156: '@nodomain.com'
     line 210: 'not-an-email'
 
+Matched only partly by the find pattern (strict validation rejects them): 1
+  The unanchored pattern finds a valid email inside the value, so detection counts it.
+    line 209: 'spaced name@example.com'
+
 Phone column: 216 values present, 213 matched.
 Matched by the loose pattern but not a real phone: 1
     line 216: '000-000-0000000'

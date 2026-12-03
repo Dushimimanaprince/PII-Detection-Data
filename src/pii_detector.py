@@ -40,6 +40,12 @@ def regex_scan(df):
     lines.append(f"Email column: {int(email_present.sum())} values present, {int(email_hit.sum())} matched, {int(missed.sum())} not matched:")
     lines += [f"    line {i + 2}: {df.at[i, 'email']!r}" for i in df.index[missed]]
 
+    partial = email_present & email_hit & ~df["email"].str.match(config.EMAIL_REGEX)
+    lines.append("")
+    lines.append(f"Matched only partly by the find pattern (strict validation rejects them): {int(partial.sum())}")
+    lines.append("  The unanchored pattern finds a valid email inside the value, so detection counts it.")
+    lines += [f"    line {i + 2}: {df.at[i, 'email']!r}" for i in df.index[partial]]
+
     phone_present = ~is_missing(df["phone"])
     phone_hit = df["phone"].str.contains(config.PHONE_LOOSE_REGEX)
     unusable = df["phone"].map(classify_phone) == "unusable"
