@@ -4,10 +4,11 @@ import re
 import pandas as pd
 
 import config
-from profiler import age_today, classify_date, is_missing, load_raw, parse_date
+from profiler import age_on, age_today, classify_date, is_missing, load_raw, parse_date
 
 DATE_OK = "valid ISO (YYYY-MM-DD)"
 FAILURE_COLUMNS = ["line", "customer_id", "column", "value", "rule"]
+CROSS_FIELD_RULE = f"created before customer turned {config.MIN_AGE_AT_CREATION}"
 
 
 def check_customer_id(v):
@@ -56,7 +57,17 @@ def check_dob(v):
 
 def check_created_date(v):
     problem = date_failure(v)
-    return [problem] if problem else []
+    if problem:
+        return [problem]
+    if parse_date(v) > config.TODAY:
+        return ["created date in the future"]
+    return []
+
+
+def under_18_at_creation(dob, created):
+    if check_dob(dob) or check_created_date(created):
+        return False
+    return age_on(parse_date(dob), parse_date(created)) < config.MIN_AGE_AT_CREATION
 
 
 def check_address(v):
@@ -126,6 +137,12 @@ def validate(df):
     duplicated = ~is_missing(df["customer_id"]) & ids.duplicated(keep=False)
     for idx in df.index[duplicated]:
         add(idx, "customer_id", df.at[idx, "customer_id"], "duplicate customer_id")
+
+    for idx in df.index:
+        dob = df.at[idx, "date_of_birth"].strip()
+        created = df.at[idx, "created_date"].strip()
+        if under_18_at_creation(dob, created):
+            add(idx, "created_date", df.at[idx, "created_date"], CROSS_FIELD_RULE)
 
     failures = pd.DataFrame(records, columns=FAILURE_COLUMNS)
     return failures.sort_values("line", kind="stable").reset_index(drop=True)

@@ -37,6 +37,7 @@ NAME_MIN_LEN, NAME_MAX_LEN = 2, 50
 ADDRESS_MIN_LEN, ADDRESS_MAX_LEN = 10, 200
 INCOME_MIN, INCOME_MAX = 0, 10_000_000
 MAX_AGE = 150
+MIN_AGE_AT_CREATION = 18
 VALID_STATUSES = {"active", "inactive", "suspended"}
 
 # "Today" is computed once so every check in one run agrees on what a
@@ -57,7 +58,8 @@ NAME_REGEX = re.compile(r"^[^\W\d_](?:[^\W\d_]|['\- ])*$")
 #   domain     : one or more labels separated by dots
 #   tld        : at least 2 letters
 EMAIL_REGEX = re.compile(
-    r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$"
+    r"^[A-Za-z0-9_%+\-]+(?:\.[A-Za-z0-9_%+\-]+)*"
+    r"@(?:[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$"
 )
 
 EMAIL_FIND_REGEX = re.compile(

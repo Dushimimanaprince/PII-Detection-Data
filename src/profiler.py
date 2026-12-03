@@ -49,9 +49,12 @@ def classify_phone(value):
     return "unusable"
 
 
+def age_on(born, on):
+    return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
+
+
 def age_today(d):
-    t = config.TODAY
-    return t.year - d.year - ((t.month, t.day) < (d.month, d.day))
+    return age_on(d, config.TODAY)
 
 
 def sample(df, mask, col, limit=15):
