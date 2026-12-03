@@ -4,9 +4,10 @@ import pandas as pd
 import pytest
 
 import config
-from cleaner import clean_cell, normalize_date, normalize_name, normalize_phone
+from cleaner import clean, clean_cell, normalize_date, normalize_name, normalize_phone
 from masker import mask, mask_address, mask_dob, mask_email, mask_name, mask_phone
 from validator import (
+    CROSS_FIELD_RULE,
     check_address,
     check_created_date,
     check_customer_id,
@@ -16,6 +17,7 @@ from validator import (
     check_name,
     check_phone,
     check_status,
+    under_18_at_creation,
     validate,
 )
 
@@ -35,10 +37,6 @@ GOOD_ROW = {
 
 def frame(*overrides):
     return pd.DataFrame([{**GOOD_ROW, **o} for o in overrides], dtype=str)
-
-
-def known_gap(value, reason):
-    return pytest.param(value, marks=pytest.mark.xfail(strict=True, reason=reason))
 
 
 @pytest.fixture(autouse=True)
@@ -78,6 +76,7 @@ def test_check_name(value, expected):
     "a@b.co",
     "linda.smith1@example.net",
     "a.b+tag@mail.example.com",
+    "user.name+tag@sub.domain.co.uk",
 ])
 def test_email_accepts_valid(value):
     assert check_email(value) == []
@@ -89,9 +88,12 @@ def test_email_accepts_valid(value):
     "spaced name@example.com",
     "not-an-email",
     "a@b",
-    known_gap("a..b@x.com", "consecutive dots in the local part are accepted"),
-    known_gap(".a@x.com", "a leading dot in the local part is accepted"),
-    known_gap("a.@x.com", "a trailing dot in the local part is accepted"),
+    "a..b@x.com",
+    ".a@x.com",
+    "a.@x.com",
+    "a@-b.com",
+    "a@b-.com",
+    "a@b..com",
 ])
 def test_email_rejects_invalid(value):
     assert check_email(value) != []
@@ -123,10 +125,9 @@ def test_check_dob(value, expected):
     ("2020-01-01", []),
     ("13/40/2026", ["not in YYYY-MM-DD format"]),
     ("2026-02-30", ["not a real calendar date"]),
-    pytest.param(
-        "2027-01-01", ["created date in the future"],
-        marks=pytest.mark.xfail(strict=True, reason="future created_date is not enforced"),
-    ),
+    ("2026-12-03", []),
+    ("2026-12-04", ["created date in the future"]),
+    ("2027-01-01", ["created date in the future"]),
 ])
 def test_check_created_date(value, expected):
     assert check_created_date(value) == expected
@@ -196,9 +197,12 @@ def test_normalize_date(value, expected):
     ("  mark  ", "Mark"),
     ("JOSEPH", "Joseph"),
     ("mary   anne", "Mary Anne"),
+    ("McDonald", "McDonald"),
+    ("MCGEE", "McGee"),
+    ("o'brien", "O'Brien"),
     pytest.param(
-        "McDonald", "McDonald",
-        marks=pytest.mark.xfail(strict=True, reason="str.title() lowercases the D in McDonald"),
+        "MacDonald", "MacDonald",
+        marks=pytest.mark.xfail(strict=True, reason="Mac prefix is not handled: Mack, Mace and Macy are real names"),
     ),
 ])
 def test_normalize_name(value, expected):
@@ -257,3 +261,37 @@ def test_duplicate_ids_are_flagged_on_both_rows():
 def test_blank_ids_are_not_treated_as_duplicates():
     failures = validate(frame({"customer_id": ""}, {"customer_id": ""}))
     assert set(failures["rule"]) == {"missing value"}
+
+
+# --------------------------------------------------------------- cross-field
+
+@pytest.mark.parametrize("dob, created, expected", [
+    ("2004-10-24", "2022-08-10", True),
+    ("2000-01-02", "2018-01-01", True),
+    ("2000-01-01", "2018-01-01", False),
+    ("1992-02-22", "2016-04-08", False),
+    ("", "2016-04-08", False),
+    ("March 25, 1972", "2016-04-08", False),
+    ("1992-02-22", "13/40/2026", False),
+    ("2027-12-21", "2017-12-27", False),
+    ("1838-02-28", "2016-04-08", False),
+])
+def test_under_18_at_creation(dob, created, expected):
+    assert under_18_at_creation(dob, created) is expected
+
+
+UNDER_18_ROW = {"date_of_birth": "2004-10-24", "created_date": "2022-08-10"}
+
+
+def test_validate_reports_created_before_18():
+    failures = validate(frame(UNDER_18_ROW))
+    assert list(failures["rule"]) == [CROSS_FIELD_RULE]
+    assert list(failures["column"]) == ["created_date"]
+
+
+def test_clean_flags_created_before_18_without_blanking():
+    cleaned, changes = clean(frame(UNDER_18_ROW))
+    assert cleaned.at[0, "created_date"] == "2022-08-10"
+    assert cleaned.at[0, "date_of_birth"] == "2004-10-24"
+    assert CROSS_FIELD_RULE in cleaned.at[0, "dq_flags"]
+    assert list(changes["action"]) == ["flagged"]
