@@ -5,7 +5,7 @@ import pytest
 
 import config
 from cleaner import clean, clean_cell, normalize_date, normalize_name, normalize_phone
-from masker import mask, mask_address, mask_dob, mask_email, mask_name, mask_phone
+from masker import find_leaks, mask, mask_address, mask_dob, mask_email, mask_name, mask_phone, reidentification_lines
 from validator import (
     CROSS_FIELD_RULE,
     check_address,
@@ -290,8 +290,77 @@ def test_validate_reports_created_before_18():
 
 
 def test_clean_flags_created_before_18_without_blanking():
-    cleaned, changes = clean(frame(UNDER_18_ROW))
+    cleaned, changes, _ = clean(frame(UNDER_18_ROW))
     assert cleaned.at[0, "created_date"] == "2022-08-10"
     assert cleaned.at[0, "date_of_birth"] == "2004-10-24"
     assert CROSS_FIELD_RULE in cleaned.at[0, "dq_flags"]
     assert list(changes["action"]) == ["flagged"]
+
+
+def test_duplicate_id_later_row_is_quarantined_unchanged():
+    df = frame({"first_name": "ada"}, {"first_name": "grace  "})
+    cleaned, changes, quarantine = clean(df)
+    assert list(cleaned["first_name"]) == ["Ada"]
+    assert list(quarantine["first_name"]) == ["grace  "]
+    assert list(quarantine["source_line"]) == [3]
+    assert list(quarantine["customer_id"]) == [GOOD_ROW["customer_id"]]
+    assert "duplicate" in quarantine.at[0, "quarantine_reason"]
+
+
+def test_quarantined_row_is_not_also_in_cleaned_or_change_log():
+    cleaned, changes, quarantine = clean(frame({}, {"first_name": "grace  "}))
+    assert len(cleaned) + len(quarantine) == 2
+    assert list(changes["line"]) == [3]
+    assert list(changes["action"]) == ["quarantined"]
+
+
+def test_unique_and_blank_ids_are_never_quarantined():
+    df = frame({"customer_id": "101"}, {"customer_id": "102"}, {"customer_id": ""}, {"customer_id": ""})
+    cleaned, _, quarantine = clean(df)
+    assert len(cleaned) == 4
+    assert quarantine.empty
+
+
+def test_cleaned_data_has_no_duplicate_ids():
+    cleaned, _, _ = clean(frame({}, {}, {"customer_id": "102"}))
+    assert "duplicate customer_id" not in set(validate(cleaned)["rule"])
+
+
+def masked_frame(*overrides):
+    return mask(frame(*overrides))
+
+
+def test_find_leaks_is_clean_on_properly_masked_data():
+    assert not any(find_leaks(masked_frame({}, {"phone": ""}, {"email": ""})).values())
+
+
+@pytest.mark.parametrize("column, value, label", [
+    ("email", "someone@example.com", "full email addresses"),
+    ("phone", "555-123-4567", "full phone numbers"),
+    ("first_name", "Linda", "unmasked first_name cells"),
+    ("last_name", "Smith", "unmasked last_name cells"),
+    ("address", "12 Oak Road, Salem, OR 97301", "unmasked address cells"),
+    ("date_of_birth", "1990-05-17", "unmasked date_of_birth cells"),
+])
+def test_find_leaks_detects_each_kind_of_unmasked_value(column, value, label):
+    masked = masked_frame({})
+    masked.at[0, column] = value
+    leaks = find_leaks(masked)
+    assert leaks[label] == 1
+    assert sum(leaks.values()) >= 1
+
+
+def test_find_leaks_catches_email_hidden_in_another_column():
+    masked = masked_frame({})
+    masked.at[0, "address"] = "write to bob@example.com"
+    assert find_leaks(masked)["full email addresses"] == 1
+
+
+def test_reidentification_counts_unique_records():
+    masked = masked_frame(
+        {"customer_id": "1", "income": "100"},
+        {"customer_id": "2", "income": "100"},
+        {"customer_id": "3", "income": "300"},
+    )
+    row = [l for l in reidentification_lines(masked) if l.startswith("income")][0].split()
+    assert row[1:4] == ["3", "1", "33.3%"]
