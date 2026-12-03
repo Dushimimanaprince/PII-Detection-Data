@@ -108,15 +108,37 @@ line 135 (customer_id 134)
 3. CELLS MASKED
 ===============
 column           masked cells  empty (left empty)
-first_name                212                   8
-last_name                 216                   4
-email                     212                   8
-phone                     212                   8
-date_of_birth             208                  12
-address                   212                   8
+first_name                208                   8
+last_name                 212                   4
+email                     208                   8
+phone                     208                   8
+date_of_birth             204                  12
+address                   208                   8
 
 4. LEAK CHECK
 =============
-The Part 2 detection patterns were run over every PII column of the masked data.
+Every PII column of the masked data was checked: emails and phones with the Part 2
+detection patterns, names, addresses and dates of birth against their masked format.
 Full email addresses found: 0
 Full phone numbers found: 0
+Unmasked first_name cells found: 0
+Unmasked last_name cells found: 0
+Unmasked address cells found: 0
+Unmasked date_of_birth cells found: 0
+
+5. RE-IDENTIFICATION RISK OF THE MASKED FILE
+============================================
+fields an outsider could combine             records  unique       %
+income                                           204     204  100.0%
+birth_year + created_date                        200     200  100.0%
+birth_year + initials                            192     186   96.9%
+birth_year + email_domain                        196      86   43.9%
+birth_year + initials + email_domain             184     182   98.9%
+birth_year + phone_last4                         196     196  100.0%
+
+unique = records that are the only one with that combination of values.
+A unique record can be singled out by anyone who knows those facts about the person.
+customer_id is also left unchanged, so it links this file back to the cleaned file.
+Masking hides direct identifiers; it does not make this file anonymous.
+Sharing it needs a data-sharing agreement, or further generalisation (for example
+income bands and birth decade instead of exact values).

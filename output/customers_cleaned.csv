@@ -163,11 +163,9 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 162,,Clark,joseph.clark162@example.net,791-812-6253,1960-05-05,"8640 Pine Road, Greenville, SC 29601",91706.2,active,2023-10-24,first_name: length outside 2-50
 163,Barbara,Lee,barbara.lee163@mail.example.com,,1967-11-22,"6344 River Drive, Franklin, TN 37064",175617.38,inactive,2017-05-13,phone: not in XXX-XXX-XXXX format
 164,,Harris,barbara.harris164@mail.example.com,446-430-5927,1999-12-05,"7686 Maple Street, Salem, OR 97301",115487.63,inactive,2023-09-05,first_name: length outside 2-50
-,Anthony,Davis,anthony.davis165@example.net,408-538-2295,2004-08-28,"6179 Oak Avenue, Salem, OR 97301",181611.96,active,2015-05-13,created_date: created before customer turned 18; customer_id: duplicate customer_id
 166,Kevin,Martin,kevin.martin166@example.com,274-392-4555,1975-04-28,"5555 Elm Street, Springfield, IL 62701",,active,2026-02-24,"income: income above 10,000,000"
 167,Steven,Robinson,steven.robinson167@example.org,912-818-4350,1970-04-18,"5369 Elm Street, Greenville, SC 29601",126845.1,,2020-05-09,account_status: not one of active / inactive / suspended
 168,Lisa,Taylor,lisa.taylor168@mail.example.com,677-300-8692,1993-06-07,,37691.67,active,2026-03-01,address: length outside 10-200
-,Thomas,Moore,thomas.moore169@mail.example.com,502-356-4214,1966-04-13,"9435 Pine Road, Madison, WI 53703",144736.22,suspended,2020-05-25,customer_id: duplicate customer_id
 170,Ashley,White,ashley.white170@mail.example.com,671-372-6770,1955-03-24,,222382.67,suspended,2025-01-17,address: missing value
 171,Robert,Clark,robert.clark171@example.com,884-249-1104,1971-03-27,,29937.99,suspended,2022-06-02,address: missing value
 172,Michelle,Lee,michelle.lee172@mail.example.com,875-699-1257,1945-09-18,"6839 Maple Street, Springfield, IL 62701",140236.54,inactive,,created_date: not a real calendar date
@@ -199,8 +197,6 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 198,Ashley,Wilson,ashley.wilson198@mail.example.com,,1976-03-03,"9363 Maple Street, Georgetown, OH 45121",89923.06,inactive,2018-09-10,phone: not in XXX-XXX-XXXX format
 199,David,Harris,david.harris199@mail.example.com,779-960-9115,1980-09-04,"9483 Oak Avenue, Clinton, NY 13323",,inactive,2023-01-25,income: negative income
 200,Paul,Moore,paul.moore200@example.org,635-304-5055,1964-01-15,"4405 Birch Court, Riverside, CA 92501",,active,2018-04-26,income: negative income
-,Donna,Thompson,donna.thompson201@example.net,927-824-8015,1955-10-05,"3485 Pine Road, Springfield, IL 62701",148855.76,suspended,2019-10-18,customer_id: duplicate customer_id
-,David,Hernandez,david.hernandez202@example.net,496-786-5380,1999-09-22,"1660 Cedar Lane, Greenville, SC 29601",222778.97,inactive,2025-03-23,customer_id: duplicate customer_id
 203,William,Davis,,928-529-5055,1993-11-13,"8119 Cedar Lane, Arlington, VA 22201",162069.22,suspended,2021-07-15,email: missing value
 204,John,Lee,john.lee204@example.com,612-727-5558,,"8096 Birch Court, Arlington, VA 22201",28524.29,suspended,2016-12-15,date_of_birth: date of birth in the future
 205,Matthew,Ramirez,matthew.ramirez205@example.com,747-607-4568,1972-04-16,"4499 Birch Court, Clinton, NY 13323",99604.09,suspended,2017-10-28,

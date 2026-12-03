@@ -1,38 +1,28 @@
-================================================================================
-DATA QUALITY REPORT: customers_raw.csv
-================================================================================
-Source:                  customers_raw.csv
-Rows / Columns:          220 rows x 10 columns
-Reference Date:          2026-12-02
-Line Numbering:          Matches CSV file (line 1 = header)
-Missing Expected Cols:   None
+DATA QUALITY REPORT
+Source: customers_raw.csv
+Rows: 220   Columns: 10
+Reference date: 2026-12-03
+Line numbers refer to lines in the CSV file (header = line 1).
+Missing expected columns: none
 
-
---------------------------------------------------------------------------------
 1. COMPLETENESS
---------------------------------------------------------------------------------
-Definition: Missing = blank or placeholder (N/A, null, none)
+===============
+column           missing       %
+customer_id            0    0.0%
+first_name             4    1.8%
+last_name              0    0.0%
+email                  4    1.8%
+phone                  4    1.8%
+date_of_birth          0    0.0%
+address                5    2.3%
+income                 4    1.8%
+account_status         0    0.0%
+created_date           0    0.0%
+Missing = blank or placeholder (N/A, null, none).
 
-Column            Missing     %
-----------------------------------------
-customer_id             0   0.0%
-first_name              4   1.8%
-last_name               0   0.0%
-email                   4   1.8%
-phone                   4   1.8%
-date_of_birth           0   0.0%
-address                 5   2.3%
-income                  4   1.8%
-account_status          0   0.0%
-created_date            0   0.0%
-
-
---------------------------------------------------------------------------------
 2. DATA TYPES
---------------------------------------------------------------------------------
-Note: Date columns are plain strings (object), not datetime.
-
-[Default pandas.read_csv Inference (without dtype=str)]
+=============
+pandas default inference (read_csv without dtype=str):
   customer_id     int64
   first_name      str
   last_name       str
@@ -44,192 +34,148 @@ Note: Date columns are plain strings (object), not datetime.
   account_status  str
   created_date    str
 
-[Conformance to Expected Type (Non-Missing Values Only)]
-  customer_id     expected integer   220 / 220 conform
-  income          expected numeric   216 / 216 conform
-  date_of_birth   expected date      212 / 220 conform
-  created_date    expected date      216 / 220 conform
+Values that convert to the expected type (non-missing only):
+  customer_id     expected integer 220/220 conform
+  income          expected numeric 216/216 conform
+  date_of_birth   expected date    212/220 conform
+  created_date    expected date    216/220 conform
+Date columns are plain strings (object), not datetime.
 
-
---------------------------------------------------------------------------------
 3. FORMAT ISSUES
---------------------------------------------------------------------------------
-[Phone]
-  Standard (XXX-XXX-XXXX):           208
-  Non-standard but normalizable:     4
-  Unusable:                          4
+================
+Phone formats:
+  standard (XXX-XXX-XXXX): 208
+  unusable: 4
+  non-standard but normalizable: 4
+  non-standard but normalizable rows:
+    line 196: '525.663.5455'
+    line 198: '(796) 800-5240'
+    line 208: '(515) 674-5341'
+    line 211: '+1-466-378-1509'
+  unusable rows:
+    line 140: '12345'
+    line 164: '555-CALL-NOW'
+    line 199: '555-CALL-NOW'
+    line 216: '000-000-0000000'
 
-  Non-standard but normalizable rows:
-    - line 196: '525.663.5455'
-    - line 198: '(796) 800-5240'
-    - line 208: '(515) 674-5341'
-    - line 211: '+1-466-378-1509'
-
-  Unusable rows:
-    - line 140: '12345'
-    - line 164: '555-CALL-NOW'
-    - line 199: '555-CALL-NOW'
-    - line 216: '000-000-0000000'
-
-[Date of Birth (date_of_birth)]
-  Valid ISO (YYYY-MM-DD):            212
-  ISO shape but impossible date:     4
-  Non-standard but parseable:        4
-
+date_of_birth formats:
+  valid ISO (YYYY-MM-DD): 212
+  ISO shape but impossible date: 4
+  non-standard but parseable: 4
   ISO shape but impossible date rows:
-    - line 149: '2024-02-30'
-    - line 153: '1990-13-05'
-    - line 183: '2024-02-30'
-    - line 188: '2024-02-30'
+    line 149: '2024-02-30'
+    line 153: '1990-13-05'
+    line 183: '2024-02-30'
+    line 188: '2024-02-30'
+  non-standard but parseable rows:
+    line 151: 'March 25, 1972'
+    line 158: 'November 10, 1970'
+    line 181: '21-04-1964'
+    line 184: '12/18/1995'
 
-  Non-standard but parseable rows:
-    - line 151: 'March 25, 1972'
-    - line 158: 'November 10, 1970'
-    - line 181: '21-04-1964'
-    - line 184: '12/18/1995'
-
-[Created Date (created_date)]
-  Valid ISO (YYYY-MM-DD):            216
-  Unparseable:                       3
-  ISO shape but impossible date:     1
-
-  Unparseable rows:
-    - line 136: '13/40/2026'
-    - line 213: 'not-a-date'
-    - line 217: '13/40/2026'
-
+created_date formats:
+  valid ISO (YYYY-MM-DD): 216
+  unparseable: 3
+  ISO shape but impossible date: 1
+  unparseable rows:
+    line 136: '13/40/2026'
+    line 213: 'not-a-date'
+    line 217: '13/40/2026'
   ISO shape but impossible date rows:
-    - line 173: '2026-02-30'
+    line 173: '2026-02-30'
 
-
---------------------------------------------------------------------------------
 4. UNIQUENESS
---------------------------------------------------------------------------------
-Total rows:                        220
-Unique customer_id values:           216
-Rows involved in duplicates:         8
-Non-positive or non-integer IDs:     0
+=============
+Total rows: 220
+Unique customer_id values: 216
+Rows involved in duplicates: 8
+  customer_id 31: lines [32, 202]
+  customer_id 57: lines [58, 170]
+  customer_id 61: lines [62, 166]
+  customer_id 64: lines [65, 203]
+Non-positive or non-integer ids: 0
 
-Duplicate customer_id groups:
-  - customer_id 31: lines [32, 202]
-  - customer_id 57: lines [58, 170]
-  - customer_id 61: lines [62, 166]
-  - customer_id 64: lines [65, 203]
-
-
---------------------------------------------------------------------------------
 5. INVALID VALUES
---------------------------------------------------------------------------------
-[date_of_birth — impossible or unparseable: 4]
-  - line 149: '2024-02-30'
-  - line 153: '1990-13-05'
-  - line 183: '2024-02-30'
-  - line 188: '2024-02-30'
+=================
+date_of_birth impossible or unparseable: 4
+    line 149: '2024-02-30'
+    line 153: '1990-13-05'
+    line 183: '2024-02-30'
+    line 188: '2024-02-30'
+date_of_birth giving age > 150: 4
+    line 143: '1838-02-28'
+    line 152: '1859-02-26'
+    line 154: '1839-02-06'
+    line 155: '1868-01-07'
+date_of_birth in the future: 4
+    line 177: '2027-12-21'
+    line 190: '2034-07-25'
+    line 205: '2027-10-23'
+    line 207: '2035-10-28'
+created_date impossible or unparseable: 4
+    line 136: '13/40/2026'
+    line 173: '2026-02-30'
+    line 213: 'not-a-date'
+    line 217: '13/40/2026'
+created_date in the future: 0
+income negative: 4
+    line 144: '-15292.13'
+    line 147: '-27260.3'
+    line 200: '-7405.05'
+    line 201: '-48451.6'
+income above 10,000,000: 4
+    line 141: '48585388.93'
+    line 167: '44036548.38'
+    line 195: '25849779.11'
+    line 219: '42946936.78'
 
-[date_of_birth — giving age > 150: 4]
-  - line 143: '1838-02-28'
-  - line 152: '1859-02-26'
-  - line 154: '1839-02-06'
-  - line 155: '1868-01-07'
+6. CATEGORICAL VALIDITY
+=======================
+account_status raw values:
+  'active': 78
+  'suspended': 66
+  'inactive': 64
+  'SUSPENDED': 3
+  'unknown': 2
+  ' inactive ': 2
+  'closed': 1
+  ' suspended ': 1
+  'ACTIVE': 1
+  'ACTIVE-ish': 1
+  ' active ': 1
+Exactly valid: 208
+Valid after trim/lowercase: 8
+Invalid (not fixable by formatting): 4
+    line 146: 'closed'
+    line 168: 'unknown'
+    line 176: 'unknown'
+    line 191: 'ACTIVE-ish'
 
-[date_of_birth — in the future: 4]
-  - line 177: '2027-12-21'
-  - line 190: '2034-07-25'
-  - line 205: '2027-10-23'
-  - line 207: '2035-10-28'
-
-[created_date — impossible or unparseable: 4]
-  - line 136: '13/40/2026'
-  - line 173: '2026-02-30'
-  - line 213: 'not-a-date'
-  - line 217: '13/40/2026'
-
-[created_date — in the future: 1]
-  - line 178: '2026-12-03'
-
-[income — negative: 4]
-  - line 144: '-15292.13'
-  - line 147: '-27260.3'
-  - line 200: '-7405.05'
-  - line 201: '-48451.6'
-
-[income — above 10,000,000: 4]
-  - line 141: '48585388.93'
-  - line 167: '44036548.38'
-  - line 195: '25849779.11'
-  - line 219: '42946936.78'
-
-
---------------------------------------------------------------------------------
-6. CATEGORICAL VALIDITY (account_status)
---------------------------------------------------------------------------------
-[Summary]
-  Exactly valid:                     208
-  Valid after trim/lowercase:        8
-  Invalid (not fixable by format):   4
-
-  Invalid rows:
-    - line 146: 'closed'
-    - line 168: 'unknown'
-    - line 176: 'unknown'
-    - line 191: 'ACTIVE-ish'
-
-[Raw Value Counts]
-  Raw Value          Count
-  ------------------------
-  'active'              78
-  'suspended'           66
-  'inactive'            64
-  'SUSPENDED'            3
-  'unknown'              2
-  ' inactive '           2
-  'closed'               1
-  ' suspended '          1
-  'ACTIVE'               1
-  'ACTIVE-ish'           1
-  ' active '             1
-
-
---------------------------------------------------------------------------------
 7. OTHER FIELD CHECKS
---------------------------------------------------------------------------------
-[Email]
-  Invalid format: 4
-    - line 150: 'missing.domain@'
-    - line 156: '@nodomain.com'
-    - line 209: 'spaced name@example.com'
-    - line 210: 'not-an-email'
-
-[First Name (first_name)]
-  Non-alphabetic:                    0
-  Length outside 2-50:               4
-  With extra spaces:                 4
-  Not in Title Case:                 8
-
-  Length outside 2-50 rows:
-    - line 148: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
-    - line 161: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
-    - line 163: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
-    - line 165: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
-
-[Last Name (last_name)]
-  Non-alphabetic:                    4
-  Length outside 2-50:               0
-  With extra spaces:                 4
-  Not in Title Case:                 4
-
-  Non-alphabetic rows:
-    - line 134: "O'Br13n"
-    - line 179: 'Smith$'
-    - line 197: '123456'
-    - line 220: "O'Br13n"
-
-[Address (address)]
-  Placeholder values (N/A...):       1
-  Length outside 10-200:             3
-
-  Length outside 10-200 rows:
-    - line 135: '1 A St'
-    - line 169: '1 A St'
-    - line 175: '1 A St'
-================================================================================
+=====================
+email invalid format: 4
+    line 150: 'missing.domain@'
+    line 156: '@nodomain.com'
+    line 209: 'spaced name@example.com'
+    line 210: 'not-an-email'
+first_name non-alphabetic: 0
+first_name length outside 2-50: 4
+    line 148: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 161: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 163: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+    line 165: 'MaximilianusMaximilianusMaximilianusMaximilianusMaximilianus'
+first_name with extra spaces: 4
+first_name not in Title Case: 8
+last_name non-alphabetic: 4
+    line 134: "O'Br13n"
+    line 179: 'Smith$'
+    line 197: '123456'
+    line 220: "O'Br13n"
+last_name length outside 2-50: 0
+last_name with extra spaces: 4
+last_name not in Title Case: 4
+address placeholder values (N/A...): 1
+address length outside 10-200: 3
+    line 135: '1 A St'
+    line 169: '1 A St'
+    line 175: '1 A St'

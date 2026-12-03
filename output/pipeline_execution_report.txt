@@ -1,40 +1,47 @@
 PIPELINE EXECUTION REPORT
-Started:  2026-12-03 10:29:25
-Finished: 2026-12-03 10:29:25 (0.07s)
-Input:    /home/claude/pii-governance-pipeline/data/customers_raw.csv
+Started:  2026-12-03 12:08:50
+Finished: 2026-12-03 12:08:50 (0.27s)
+Input:    data/customers_raw.csv
+As of:    2026-12-03
 Outcome:  SUCCESS
 
 1. STEPS
 ========
-step        status    seconds  detail
-load        SUCCESS      0.00  220 rows, 10 columns
-clean       SUCCESS      0.03  normalized 32, blanked 51, missing 21
-validate    SUCCESS      0.02  failures 100 -> 72
-detect_pii  SUCCESS      0.00  exposure assessed on cleaned data
-mask        SUCCESS      0.00  leak check passed (0 emails, 0 phones visible)
-save        SUCCESS      0.00  wrote customers_cleaned.csv and customers_masked.csv
+step          status    seconds  detail
+load          SUCCESS      0.00  220 rows, 10 columns
+profile       SUCCESS      0.03  data_quality_report.txt written
+clean         SUCCESS      0.13  normalized 32, blanked 47, missing 21, flagged 7, quarantined 4
+validate      SUCCESS      0.05  failures 108 -> 75
+quality_gate  SUCCESS      0.00  78 of 220 rows flagged or quarantined (35.5%), limit 50.0%
+detect_pii    SUCCESS      0.02  pii_detection_report.txt written, exposure assessed on cleaned data
+mask          SUCCESS      0.02  leak check passed (0 leaks across 6 checks)
+save          SUCCESS      0.02  wrote 8 files in total
 
 2. DATA QUALITY
 ===============
 Rows loaded: 220
-Rows after cleaning: 220
+Rows after cleaning: 216
+Rows quarantined (duplicate customer_id): 4
 Cells normalized: 32
-Cells blanked (unfixable): 51
+Cells blanked (unfixable): 47
 Cells missing (flagged): 21
-Rows carrying a dq_flags entry: 72
+Cells flagged and kept as is (cross-field): 7
+Rows carrying a dq_flags entry: 74
+Quality gate: 78 of 220 rows flagged or quarantined = 35.5% (limit 50.0%): within limit
 
-Validation before cleaning: 92 rows failing, 100 failures
-Validation after cleaning:  72 rows failing, 72 failures
+Validation before cleaning: 96 rows failing, 108 failures
+Validation after cleaning:  74 rows failing, 75 failures
 Remaining failures by rule:
-  missing value: 72
+  created before customer turned 18: 7
+  missing value: 68
 
 3. PII EXPOSURE (cleaned data, before masking)
 ==============================================
-Records in file: 220
-Name + date of birth + address (identity-theft kit): 188 (85.5%)
-Email + phone (phishing / social engineering): 204 (92.7%)
-Income linked to a named person: 196 (89.1%)
-All 6 PII fields present: 172 (78.2%)
+Records in file: 216
+Name + date of birth + address (identity-theft kit): 184 (85.2%)
+Email + phone (phishing / social engineering): 200 (92.6%)
+Income linked to a named person: 192 (88.9%)
+All 6 PII fields present: 168 (77.8%)
 
 Overall breach risk if this file leaked unmasked: HIGH
 Reason: most records carry enough combined fields to impersonate the person,
@@ -44,17 +51,46 @@ exposure under personal data protection laws, and loss of customer trust.
 4. MASKING
 ==========
 column           masked cells  empty (left empty)
-first_name                212                   8
-last_name                 216                   4
-email                     212                   8
-phone                     212                   8
-date_of_birth             208                  12
-address                   212                   8
+first_name                208                   8
+last_name                 212                   4
+email                     208                   8
+phone                     208                   8
+date_of_birth             204                  12
+address                   208                   8
 
-Leak check: 0 full emails, 0 full phones visible in masked data
+Leak check on the masked data:
+  Full email addresses found: 0
+  Full phone numbers found: 0
+  Unmasked first_name cells found: 0
+  Unmasked last_name cells found: 0
+  Unmasked address cells found: 0
+  Unmasked date_of_birth cells found: 0
 
-5. OUTPUT FILES
+5. RE-IDENTIFICATION RISK OF THE MASKED FILE
+============================================
+fields an outsider could combine             records  unique       %
+income                                           204     204  100.0%
+birth_year + created_date                        200     200  100.0%
+birth_year + initials                            192     186   96.9%
+birth_year + email_domain                        196      86   43.9%
+birth_year + initials + email_domain             184     182   98.9%
+birth_year + phone_last4                         196     196  100.0%
+
+unique = records that are the only one with that combination of values.
+A unique record can be singled out by anyone who knows those facts about the person.
+customer_id is also left unchanged, so it links this file back to the cleaned file.
+Masking hides direct identifiers; it does not make this file anonymous.
+Sharing it needs a data-sharing agreement, or further generalisation (for example
+income bands and birth decade instead of exact values).
+
+6. OUTPUT FILES
 ===============
-customers_cleaned.csv: 220 rows (contains PII: internal use only)
-customers_masked.csv: 220 rows (masked: safe to share)
-pipeline.log: full run log
+data_quality_report.txt
+cleaning_log.txt                contains PII values: internal use only
+validation_results.txt          contains PII values: internal use only
+pii_detection_report.txt
+customers_cleaned.csv           contains PII values: internal use only
+customers_quarantine.csv        contains PII values: internal use only
+customers_masked.csv            direct identifiers masked; read section 5 before sharing
+masked_sample.txt               contains PII values: internal use only
+pipeline.log                    full run log, counts only

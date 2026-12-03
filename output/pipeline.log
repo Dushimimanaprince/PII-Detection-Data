@@ -1,14 +1,18 @@
-2026-12-03 10:29:25,256 INFO    Pipeline started, input: /home/claude/pii-governance-pipeline/data/customers_raw.csv
-2026-12-03 10:29:25,256 INFO    START load
-2026-12-03 10:29:25,258 INFO    DONE  load (0.00s) 220 rows, 10 columns
-2026-12-03 10:29:25,258 INFO    START clean
-2026-12-03 10:29:25,289 INFO    DONE  clean (0.03s) normalized 32, blanked 51, missing 21
-2026-12-03 10:29:25,289 INFO    START validate
-2026-12-03 10:29:25,311 INFO    DONE  validate (0.02s) failures 100 -> 72
-2026-12-03 10:29:25,311 INFO    START detect_pii
-2026-12-03 10:29:25,316 INFO    DONE  detect_pii (0.00s) exposure assessed on cleaned data
-2026-12-03 10:29:25,316 INFO    START mask
-2026-12-03 10:29:25,318 INFO    DONE  mask (0.00s) leak check passed (0 emails, 0 phones visible)
-2026-12-03 10:29:25,318 INFO    START save
-2026-12-03 10:29:25,322 INFO    DONE  save (0.00s) wrote customers_cleaned.csv and customers_masked.csv
-2026-12-03 10:29:25,324 INFO    Pipeline finished: SUCCESS. Report written to pipeline_execution_report.txt
+2026-12-03 12:08:50,535 INFO    Pipeline started, input: data/customers_raw.csv, as of 2026-12-03, max flagged 50.0%
+2026-12-03 12:08:50,535 INFO    START load
+2026-12-03 12:08:50,537 INFO    DONE  load (0.00s) 220 rows, 10 columns
+2026-12-03 12:08:50,537 INFO    START profile
+2026-12-03 12:08:50,563 INFO    DONE  profile (0.03s) data_quality_report.txt written
+2026-12-03 12:08:50,563 INFO    START clean
+2026-12-03 12:08:50,693 INFO    DONE  clean (0.13s) normalized 32, blanked 47, missing 21, flagged 7, quarantined 4
+2026-12-03 12:08:50,693 INFO    START validate
+2026-12-03 12:08:50,743 INFO    DONE  validate (0.05s) failures 108 -> 75
+2026-12-03 12:08:50,743 INFO    START quality_gate
+2026-12-03 12:08:50,744 INFO    DONE  quality_gate (0.00s) 78 of 220 rows flagged or quarantined (35.5%), limit 50.0%
+2026-12-03 12:08:50,744 INFO    START detect_pii
+2026-12-03 12:08:50,761 INFO    DONE  detect_pii (0.02s) pii_detection_report.txt written, exposure assessed on cleaned data
+2026-12-03 12:08:50,762 INFO    START mask
+2026-12-03 12:08:50,784 INFO    DONE  mask (0.02s) leak check passed (0 leaks across 6 checks)
+2026-12-03 12:08:50,785 INFO    START save
+2026-12-03 12:08:50,806 INFO    DONE  save (0.02s) wrote 8 files in total
+2026-12-03 12:08:50,808 INFO    Pipeline finished: SUCCESS. Report written to pipeline_execution_report.txt

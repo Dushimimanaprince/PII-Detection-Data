@@ -163,11 +163,9 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 162,,C***,j***@example.net,***-***-6253,1960-**-**,[MASKED ADDRESS],91706.2,active,2023-10-24,first_name: length outside 2-50
 163,B***,L***,b***@mail.example.com,,1967-**-**,[MASKED ADDRESS],175617.38,inactive,2017-05-13,phone: not in XXX-XXX-XXXX format
 164,,H***,b***@mail.example.com,***-***-5927,1999-**-**,[MASKED ADDRESS],115487.63,inactive,2023-09-05,first_name: length outside 2-50
-,A***,D***,a***@example.net,***-***-2295,2004-**-**,[MASKED ADDRESS],181611.96,active,2015-05-13,created_date: created before customer turned 18; customer_id: duplicate customer_id
 166,K***,M***,k***@example.com,***-***-4555,1975-**-**,[MASKED ADDRESS],,active,2026-02-24,"income: income above 10,000,000"
 167,S***,R***,s***@example.org,***-***-4350,1970-**-**,[MASKED ADDRESS],126845.1,,2020-05-09,account_status: not one of active / inactive / suspended
 168,L***,T***,l***@mail.example.com,***-***-8692,1993-**-**,,37691.67,active,2026-03-01,address: length outside 10-200
-,T***,M***,t***@mail.example.com,***-***-4214,1966-**-**,[MASKED ADDRESS],144736.22,suspended,2020-05-25,customer_id: duplicate customer_id
 170,A***,W***,a***@mail.example.com,***-***-6770,1955-**-**,,222382.67,suspended,2025-01-17,address: missing value
 171,R***,C***,r***@example.com,***-***-1104,1971-**-**,,29937.99,suspended,2022-06-02,address: missing value
 172,M***,L***,m***@mail.example.com,***-***-1257,1945-**-**,[MASKED ADDRESS],140236.54,inactive,,created_date: not a real calendar date
@@ -199,8 +197,6 @@ customer_id,first_name,last_name,email,phone,date_of_birth,address,income,accoun
 198,A***,W***,a***@mail.example.com,,1976-**-**,[MASKED ADDRESS],89923.06,inactive,2018-09-10,phone: not in XXX-XXX-XXXX format
 199,D***,H***,d***@mail.example.com,***-***-9115,1980-**-**,[MASKED ADDRESS],,inactive,2023-01-25,income: negative income
 200,P***,M***,p***@example.org,***-***-5055,1964-**-**,[MASKED ADDRESS],,active,2018-04-26,income: negative income
-,D***,T***,d***@example.net,***-***-8015,1955-**-**,[MASKED ADDRESS],148855.76,suspended,2019-10-18,customer_id: duplicate customer_id
-,D***,H***,d***@example.net,***-***-5380,1999-**-**,[MASKED ADDRESS],222778.97,inactive,2025-03-23,customer_id: duplicate customer_id
 203,W***,D***,,***-***-5055,1993-**-**,[MASKED ADDRESS],162069.22,suspended,2021-07-15,email: missing value
 204,J***,L***,j***@example.com,***-***-5558,,[MASKED ADDRESS],28524.29,suspended,2016-12-15,date_of_birth: date of birth in the future
 205,M***,R***,m***@example.com,***-***-4568,1972-**-**,[MASKED ADDRESS],99604.09,suspended,2017-10-28,

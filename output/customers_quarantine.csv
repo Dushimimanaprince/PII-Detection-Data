@@ -1,0 +1,5 @@
+source_line,customer_id,first_name,last_name,email,phone,date_of_birth,address,income,account_status,created_date,quarantine_reason
+166,61,Anthony,Davis,anthony.davis165@example.net,408-538-2295,2004-08-28,"6179 Oak Avenue, Salem, OR 97301",181611.96,active,2015-05-13,duplicate customer_id (first occurrence kept)
+170,57,Thomas,Moore,thomas.moore169@mail.example.com,502-356-4214,1966-04-13,"9435 Pine Road, Madison, WI 53703",144736.22,suspended,2020-05-25,duplicate customer_id (first occurrence kept)
+202,31,Donna,Thompson,donna.thompson201@example.net,927-824-8015,1955-10-05,"3485 Pine Road, Springfield, IL 62701",148855.76,suspended,2019-10-18,duplicate customer_id (first occurrence kept)
+203,64,David,Hernandez,david.hernandez202@example.net,496-786-5380,1999-09-22,"1660 Cedar Lane, Greenville, SC 29601",222778.97,inactive,2025-03-23,duplicate customer_id (first occurrence kept)
