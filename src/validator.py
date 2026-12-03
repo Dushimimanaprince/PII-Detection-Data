@@ -119,7 +119,8 @@ def validate(df):
             for rule in CHECKS[col](raw.strip()):
                 add(idx, col, raw, rule)
 
-    duplicated = df["customer_id"].str.strip().duplicated(keep=False)
+    ids = df["customer_id"].str.strip()
+    duplicated = ~is_missing(df["customer_id"]) & ids.duplicated(keep=False)
     for idx in df.index[duplicated]:
         add(idx, "customer_id", df.at[idx, "customer_id"], "duplicate customer_id")
 
