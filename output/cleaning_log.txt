@@ -9,6 +9,8 @@ Fixable formatting problems are corrected automatically:
   - names converted to Title Case
   - phones converted to XXX-XXX-XXXX (leading country code 1 removed)
   - dates converted to YYYY-MM-DD from the formats listed in config.py
+    ambiguous dates: dash-separated values are read day-first (04-05-1990 = 4 May),
+    slash-separated values month-first (04/05/1990 = 5 April)
   - account_status trimmed and lowercased
 A value that still fails validation after formatting is BLANKED, never guessed.
 Already-empty values and N/A placeholders stay empty (MISSING).
