@@ -1,3 +1,4 @@
+import math
 import re
 
 import pandas as pd
@@ -68,6 +69,8 @@ def check_income(v):
     try:
         amount = float(v)
     except ValueError:
+        return ["not numeric"]
+    if not math.isfinite(amount):
         return ["not numeric"]
     if amount < config.INCOME_MIN:
         return ["negative income"]

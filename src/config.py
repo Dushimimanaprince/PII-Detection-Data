@@ -46,9 +46,11 @@ TODAY = date.today()
 # --------------------------------------------------------------------------
 # Regex patterns
 # --------------------------------------------------------------------------
-# Letters only, but allowing the apostrophe, hyphen and space found in real
-# names (O'Brien, Mary-Anne, De La Cruz). Digits and symbols are rejected.
-NAME_REGEX = re.compile(r"^[A-Za-z][A-Za-z'\- ]*$")
+# Letters of any alphabet (José, Zoë), plus the apostrophe, hyphen and space
+# found in real names (O'Brien, Mary-Anne, De La Cruz). Digits and symbols are
+# rejected. [^\W\d_] means "a word character that is not a digit or underscore",
+# which is exactly "a letter".
+NAME_REGEX = re.compile(r"^[^\W\d_](?:[^\W\d_]|['\- ])*$")
 
 # local-part @ domain . tld
 #   local part : letters, digits and . _ % + -
