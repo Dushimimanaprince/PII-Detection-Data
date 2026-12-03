@@ -1,0 +1,259 @@
+from datetime import date
+
+import pandas as pd
+import pytest
+
+import config
+from cleaner import clean_cell, normalize_date, normalize_name, normalize_phone
+from masker import mask, mask_address, mask_dob, mask_email, mask_name, mask_phone
+from validator import (
+    check_address,
+    check_created_date,
+    check_customer_id,
+    check_dob,
+    check_email,
+    check_income,
+    check_name,
+    check_phone,
+    check_status,
+    validate,
+)
+
+GOOD_ROW = {
+    "customer_id": "1",
+    "first_name": "Linda",
+    "last_name": "Smith",
+    "email": "linda@example.com",
+    "phone": "450-428-3286",
+    "date_of_birth": "1992-02-22",
+    "address": "9035 Oak Avenue, Arlington, VA 22201",
+    "income": "117447.43",
+    "account_status": "active",
+    "created_date": "2016-04-08",
+}
+
+
+def frame(*overrides):
+    return pd.DataFrame([{**GOOD_ROW, **o} for o in overrides], dtype=str)
+
+
+def known_gap(value, reason):
+    return pytest.param(value, marks=pytest.mark.xfail(strict=True, reason=reason))
+
+
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch):
+    monkeypatch.setattr(config, "TODAY", date(2026, 12, 3))
+
+
+# ---------------------------------------------------------------- validators
+
+@pytest.mark.parametrize("value, expected", [
+    ("1", []),
+    ("0", ["not positive"]),
+    ("-5", ["not positive"]),
+    ("abc", ["not an integer"]),
+    ("1.5", ["not an integer"]),
+])
+def test_check_customer_id(value, expected):
+    assert check_customer_id(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("Linda", []),
+    ("José", []),
+    ("O'Brien", []),
+    ("Mary-Anne", []),
+    ("A", ["length outside 2-50"]),
+    ("A" * 51, ["length outside 2-50"]),
+    ("O'Br13n", ["not alphabetic"]),
+    ("Smith$", ["not alphabetic"]),
+    ("123456", ["not alphabetic"]),
+])
+def test_check_name(value, expected):
+    assert check_name(value) == expected
+
+
+@pytest.mark.parametrize("value", [
+    "a@b.co",
+    "linda.smith1@example.net",
+    "a.b+tag@mail.example.com",
+])
+def test_email_accepts_valid(value):
+    assert check_email(value) == []
+
+
+@pytest.mark.parametrize("value", [
+    "missing.domain@",
+    "@nodomain.com",
+    "spaced name@example.com",
+    "not-an-email",
+    "a@b",
+    known_gap("a..b@x.com", "consecutive dots in the local part are accepted"),
+    known_gap(".a@x.com", "a leading dot in the local part is accepted"),
+    known_gap("a.@x.com", "a trailing dot in the local part is accepted"),
+])
+def test_email_rejects_invalid(value):
+    assert check_email(value) != []
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("450-428-3286", []),
+    ("4504283286", ["not in XXX-XXX-XXXX format"]),
+    ("(796) 800-5240", ["not in XXX-XXX-XXXX format"]),
+    ("555-CALL-NOW", ["not in XXX-XXX-XXXX format"]),
+])
+def test_check_phone(value, expected):
+    assert check_phone(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("1992-02-22", []),
+    ("2024-02-30", ["not a real calendar date"]),
+    ("1990-13-05", ["not a real calendar date"]),
+    ("March 25, 1972", ["not in YYYY-MM-DD format"]),
+    ("1838-02-28", ["age over 150"]),
+    ("2027-12-21", ["date of birth in the future"]),
+])
+def test_check_dob(value, expected):
+    assert check_dob(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("2020-01-01", []),
+    ("13/40/2026", ["not in YYYY-MM-DD format"]),
+    ("2026-02-30", ["not a real calendar date"]),
+    pytest.param(
+        "2027-01-01", ["created date in the future"],
+        marks=pytest.mark.xfail(strict=True, reason="future created_date is not enforced"),
+    ),
+])
+def test_check_created_date(value, expected):
+    assert check_created_date(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("9035 Oak Avenue, Arlington, VA 22201", []),
+    ("1 A St", ["length outside 10-200"]),
+    ("x" * 201, ["length outside 10-200"]),
+])
+def test_check_address(value, expected):
+    assert check_address(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("100.5", []),
+    ("0", []),
+    ("10000000", []),
+    ("-1", ["negative income"]),
+    ("10000001", ["income above 10,000,000"]),
+    ("abc", ["not numeric"]),
+    ("nan", ["not numeric"]),
+    ("inf", ["not numeric"]),
+])
+def test_check_income(value, expected):
+    assert check_income(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("active", []),
+    ("inactive", []),
+    ("suspended", []),
+    ("ACTIVE", ["not one of active / inactive / suspended"]),
+    ("closed", ["not one of active / inactive / suspended"]),
+])
+def test_check_status(value, expected):
+    assert check_status(value) == expected
+
+
+# --------------------------------------------------------------- normalizers
+
+@pytest.mark.parametrize("value, expected", [
+    ("525.663.5455", "525-663-5455"),
+    ("(796) 800-5240", "796-800-5240"),
+    ("+1-466-378-1509", "466-378-1509"),
+    ("12345", "12345"),
+    ("555-CALL-NOW", "555-CALL-NOW"),
+])
+def test_normalize_phone(value, expected):
+    assert normalize_phone(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("March 25, 1972", "1972-03-25"),
+    ("21-04-1964", "1964-04-21"),
+    ("12/18/1995", "1995-12-18"),
+    ("04-05-1990", "1990-05-04"),
+    ("04/05/1990", "1990-04-05"),
+    ("2024-02-30", "2024-02-30"),
+    ("not-a-date", "not-a-date"),
+])
+def test_normalize_date(value, expected):
+    assert normalize_date(value) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("  mark  ", "Mark"),
+    ("JOSEPH", "Joseph"),
+    ("mary   anne", "Mary Anne"),
+    pytest.param(
+        "McDonald", "McDonald",
+        marks=pytest.mark.xfail(strict=True, reason="str.title() lowercases the D in McDonald"),
+    ),
+])
+def test_normalize_name(value, expected):
+    assert normalize_name(value) == expected
+
+
+@pytest.mark.parametrize("col, raw, expected", [
+    ("phone", "  ", ("", "missing", "missing value")),
+    ("address", "N/A", ("", "missing", "missing value")),
+    ("first_name", "Mark", ("Mark", None, None)),
+    ("first_name", "  mark ", ("Mark", "normalized", "formatting normalized")),
+    ("account_status", "ACTIVE", ("active", "normalized", "formatting normalized")),
+    ("phone", "12345", ("", "blanked", "not in XXX-XXX-XXXX format")),
+])
+def test_clean_cell(col, raw, expected):
+    assert clean_cell(col, raw) == expected
+
+
+# ------------------------------------------------------------------- maskers
+
+@pytest.mark.parametrize("func, value, expected", [
+    (mask_name, "John", "J***"),
+    (mask_name, "", ""),
+    (mask_email, "john.doe@gmail.com", "j***@gmail.com"),
+    (mask_email, "", ""),
+    (mask_email, "no-at-sign", "***"),
+    (mask_phone, "555-123-4567", "***-***-4567"),
+    (mask_phone, "", ""),
+    (mask_address, "1 Main Street, Kigali", "[MASKED ADDRESS]"),
+    (mask_address, "", ""),
+    (mask_dob, "1985-03-15", "1985-**-**"),
+    (mask_dob, "", ""),
+])
+def test_maskers(func, value, expected):
+    assert func(value) == expected
+
+
+def test_mask_leaves_non_pii_columns_unchanged():
+    masked = mask(frame({}))
+    assert masked.at[0, "customer_id"] == "1"
+    assert masked.at[0, "income"] == "117447.43"
+    assert masked.at[0, "email"] == "l***@example.com"
+
+
+# ---------------------------------------------------------------- validate()
+
+def test_clean_row_passes_every_rule():
+    assert validate(frame({})).empty
+
+
+def test_duplicate_ids_are_flagged_on_both_rows():
+    failures = validate(frame({}, {"first_name": "Andrew"}))
+    assert list(failures["rule"]) == ["duplicate customer_id"] * 2
+
+
+def test_blank_ids_are_not_treated_as_duplicates():
+    failures = validate(frame({"customer_id": ""}, {"customer_id": ""}))
+    assert set(failures["rule"]) == {"missing value"}
