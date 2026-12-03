@@ -33,7 +33,7 @@ import config
 from cleaner import clean
 from masker import MASKED_FILE, counts_section, mask
 from pii_detector import breach_impact
-from validator import validate
+from validator import CROSS_FIELD_RULE, validate
 
 CLEANED_FILE = config.OUTPUT_DIR / "customers_cleaned.csv"
 REPORT_FILE = config.OUTPUT_DIR / "pipeline_execution_report.txt"
@@ -87,8 +87,9 @@ def step_clean(ctx):
     cleaned, changes = clean(ctx["raw"])
     ctx["cleaned"], ctx["changes"] = cleaned, changes
     actions = changes["action"].value_counts()
-    return "normalized {}, blanked {}, missing {}".format(
-        int(actions.get("normalized", 0)), int(actions.get("blanked", 0)), int(actions.get("missing", 0))
+    return "normalized {}, blanked {}, missing {}, flagged {}".format(
+        int(actions.get("normalized", 0)), int(actions.get("blanked", 0)),
+        int(actions.get("missing", 0)), int(actions.get("flagged", 0)),
     )
 
 
@@ -97,7 +98,7 @@ def step_validate(ctx):
     before = validate(ctx["raw"])
     after = validate(ctx["cleaned"])
     ctx["failures_before"], ctx["failures_after"] = before, after
-    unexpected = int((after["rule"] != "missing value").sum())
+    unexpected = int((~after["rule"].isin(["missing value", CROSS_FIELD_RULE])).sum())
     if unexpected:
         log.warning("%d failures remain after cleaning that are not 'missing value'", unexpected)
     return f"failures {len(before)} -> {len(after)}"
@@ -172,6 +173,7 @@ def quality_section(ctx):
             f"Cells normalized: {int(actions.get('normalized', 0))}",
             f"Cells blanked (unfixable): {int(actions.get('blanked', 0))}",
             f"Cells missing (flagged): {int(actions.get('missing', 0))}",
+            f"Cells flagged and kept as is (cross-field): {int(actions.get('flagged', 0))}",
             f"Rows carrying a dq_flags entry: {int((ctx['cleaned']['dq_flags'] != '').sum())}",
         ]
     if "failures_after" in ctx:

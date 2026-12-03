@@ -4,12 +4,13 @@ import pandas as pd
 
 import config
 from profiler import PLACEHOLDERS, load_raw, parse_date
-from validator import CHECKS, validate
+from validator import CHECKS, CROSS_FIELD_RULE, under_18_at_creation, validate
 
 ACTIONS = [
     ("normalized", "NORMALIZED (fixed automatically)"),
     ("blanked", "BLANKED (could not be fixed: value removed and flagged)"),
     ("missing", "MISSING (already empty: flagged)"),
+    ("flagged", "FLAGGED (kept as is: two fields contradict each other, so we cannot tell which is wrong)"),
 ]
 
 
@@ -18,7 +19,8 @@ def squash(v):
 
 
 def normalize_name(v):
-    return squash(v).title()
+    name = squash(v).title()
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), name)
 
 
 def normalize_phone(v):
@@ -75,7 +77,7 @@ def clean(df):
             "action": action,
             "reason": reason,
         })
-        if action in ("blanked", "missing"):
+        if action in ("blanked", "missing", "flagged"):
             flags[idx].append(f"{col}: {reason}")
 
     for col in config.EXPECTED_COLUMNS:
@@ -84,6 +86,11 @@ def clean(df):
             cleaned.at[idx, col] = value
             if action:
                 record(idx, col, raw, value, action, reason)
+
+    for idx in df.index:
+        created = cleaned.at[idx, "created_date"]
+        if under_18_at_creation(cleaned.at[idx, "date_of_birth"], created):
+            record(idx, "created_date", created, created, "flagged", CROSS_FIELD_RULE)
 
     ids = cleaned["customer_id"]
     duplicate = (ids != "") & ids.duplicated(keep="first")
@@ -102,7 +109,8 @@ def strategy():
     return [
         "Fixable formatting problems are corrected automatically:",
         "  - whitespace trimmed in every column",
-        "  - names converted to Title Case",
+        "  - names converted to Title Case (Mc prefix handled: Mcdonald -> McDonald;",
+        "    Mac prefix is left alone because Mack, Mace and Macy are real names)",
         "  - phones converted to XXX-XXX-XXXX (leading country code 1 removed)",
         "  - dates converted to YYYY-MM-DD from the formats listed in config.py",
         "    ambiguous dates: dash-separated values are read day-first (04-05-1990 = 4 May),",
@@ -110,6 +118,8 @@ def strategy():
         "  - account_status trimmed and lowercased",
         "A value that still fails validation after formatting is BLANKED, never guessed.",
         "Already-empty values and N/A placeholders stay empty (MISSING).",
+        f"Cross-field check: a created_date before the customer's {config.MIN_AGE_AT_CREATION}th birthday is FLAGGED and kept as is,",
+        "because the date of birth or the creation date could be the wrong one.",
         "Duplicate customer_id: the first occurrence is kept, later ones are blanked.",
         "Every blanked or missing cell is recorded in the row's dq_flags column.",
         "No rows are deleted, so no customer is silently lost.",
@@ -123,15 +133,15 @@ def summary(df, cleaned, changes):
         f"Rows out: {len(cleaned)} (no rows deleted)",
         f"Rows with at least one dq_flags entry: {flagged}",
         "",
-        f"{'column':<16}{'normalized':>11}{'blanked':>9}{'missing':>9}",
+        f"{'column':<16}" + "".join(f"{a:>11}" for a, _ in ACTIONS),
     ]
     counts = changes.groupby(["column", "action"]).size()
-    totals = [0, 0, 0]
+    totals = [0] * len(ACTIONS)
     for col in config.EXPECTED_COLUMNS:
         row = [int(counts.get((col, a), 0)) for a, _ in ACTIONS]
         totals = [t + n for t, n in zip(totals, row)]
-        lines.append(f"{col:<16}{row[0]:>11}{row[1]:>9}{row[2]:>9}")
-    lines.append(f"{'total':<16}{totals[0]:>11}{totals[1]:>9}{totals[2]:>9}")
+        lines.append(f"{col:<16}" + "".join(f"{n:>11}" for n in row))
+    lines.append(f"{'total':<16}" + "".join(f"{n:>11}" for n in totals))
     return lines
 
 
@@ -166,9 +176,10 @@ def post_validation(df, cleaned):
     for (col, rule), n in after.groupby(["column", "rule"]).size().items():
         lines.append(f"  {col}: {rule} ({n})")
     other = int((after["rule"] != "missing value").sum())
+    cross = int((after["rule"] == CROSS_FIELD_RULE).sum())
     lines.append("")
-    lines.append(f"Remaining failures that are not 'missing value': {other}")
-    lines.append("Every remaining failure is a blanked or originally empty cell listed in dq_flags.")
+    lines.append(f"Remaining failures that are not 'missing value': {other} ({cross} cross-field flags kept as is)")
+    lines.append("Every remaining failure is recorded in the row's dq_flags column.")
     return lines
 
 
